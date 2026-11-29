@@ -2812,5 +2812,27 @@
     "text": "冬天幫寶寶洗澡，重點都在出水之後。\n先把浴室和換衣服的地方弄暖，浴巾、衣服先擺好，出水包起來再擦頭髮。\n洗完別急著吹風出門，穿好再說。\n連結放在簡介。",
     "media_type": "IMAGE",
     "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。文章 PR hibou-website#249（5fa5a195）。IG 與 FB 同日 2027-01-04 12:25。圖用官網既有商品照 hibou-hooded-towel/hooded-towel-hero.jpg（文章 og:image）。bio_link 不帶 UTM 參數。"
+  },
+  {
+    "id": "2026-12-10-threads-postpartum-confinement-prep",
+    "platform": "threads",
+    "slot": "evening",
+    "publish_at": "2026-12-10T18:05:00+08:00",
+    "status": "approved",
+    "text": "朋友說要來看寶寶，最常被問的一句是：那我帶什麼過去？\n老實講，坐月子那段最缺的，是一疊永遠晾得乾的紗布巾，跟一個不會待太久的訪客。\n約白天、進門先洗手、看完聊兩句就走，大家都輕鬆。\nhttps://www.ihibou.com/articles/postpartum-confinement-prep?utm_source=threads&utm_medium=organic_social&utm_campaign=threads_articles_20261124",
+    "image_url": null,
+    "image_sha256": null,
+    "image_urls": null,
+    "video_url": null,
+    "link": "https://www.ihibou.com/articles/postpartum-confinement-prep",
+    "bio_link": null,
+    "topic_tag": "育兒日常",
+    "self_reply": null,
+    "pin_after_post": false,
+    "source": "article:/articles/postpartum-confinement-prep",
+    "media_type": "TEXT",
+    "approved_by": "grok-bot",
+    "approved_at": "2026-11-24T11:10:00+08:00",
+    "note": "重排 2026-11-28 錯過的文章導流，文案相同。11/28 當天已達 4 則頂層貼文上限，19:35 手動補跑失敗，不再補發當天。11/29、12/01、12/03、12/05、12/06、12/07、12/09 的 20:00 距 18:05 不足 3 小時；11/30 與 12/02 已滿 3 則；12/04 與 12/08 的 18:05 已有文章。改 12/10 18:05，當天只有 12:00 一則。"
   }
 ]
