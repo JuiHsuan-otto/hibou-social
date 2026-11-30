@@ -2509,7 +2509,7 @@
     "platform": "instagram",
     "slot": "noon",
     "publish_at": "2026-11-30T12:25:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "冬天夜裡，嬰兒床留得空空的就好。\n想幫寶寶加暖，就加在身上，一件薄的或一件穿著式睡袋。半夜摸摸後頸，濕了就減一層。\n完整的整理，連結放在簡介。",
     "image_url": "https://www.ihibou.com/images/content-relay-w04/sleep-hero.jpg",
     "image_sha256": null,
@@ -2525,7 +2525,12 @@
     "approved_by": "grok-bot",
     "approved_at": "2026-11-24T11:10:00+08:00",
     "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫，Threads 提早排在 18:05（避開 12:00/20:00 與固定時段） 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
-    "run_id": "46353661997"
+    "run_id": "46353661997",
+    "container_id": "18476109775189785",
+    "published_id": "18229150225338629",
+    "permalink": "https://www.instagram.com/p/DgWjQJBjRa8/",
+    "published_at": "2026-11-30T12:30:51+08:00",
+    "error": null
   },
   {
     "id": "2026-11-28-threads-postpartum-confinement-prep",
