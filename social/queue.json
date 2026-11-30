@@ -2481,7 +2481,7 @@
     "platform": "facebook",
     "slot": "noon",
     "publish_at": "2026-11-30T12:20:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "最近夜裡轉涼了，寒流一來尤其冷。\n幫寶寶保暖，不一定要多蓋一條被子。房間怎麼留、身上加哪一層、半夜起來摸哪裡判斷冷熱，我們整理成一篇，給今晚輪夜班的爸媽睡前看一下。",
     "image_url": null,
     "image_sha256": null,
@@ -2497,7 +2497,12 @@
     "approved_by": "grok-bot",
     "approved_at": "2026-11-24T11:10:00+08:00",
     "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫，Threads 提早排在 18:05（避開 12:00/20:00 與固定時段） 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期。開頭改成夜裡轉涼，不再寫冬至。",
-    "run_id": "46353661997"
+    "run_id": "46353661997",
+    "container_id": null,
+    "published_id": "704258603022785_1598424425652790",
+    "permalink": "https://www.facebook.com/1591363026358930/posts/1598424425652790",
+    "published_at": "2026-11-30T12:30:33+08:00",
+    "error": null
   },
   {
     "id": "2026-11-30-instagram-baby-winter-sleep-warmth",
