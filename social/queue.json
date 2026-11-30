@@ -2061,7 +2061,7 @@
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-11-30T07:05:00+08:00",
-    "status": "approved",
+    "status": "skipped",
     "text": "揹巾出門遇到冷風，防風罩要怎麼固定才不會一直滑？\n先找扣點，再整理布面；走進室內，記得看看還需不需要披著。\nhttps://www.ihibou.com/articles/parenting-windshield-usage",
     "image_url": null,
     "image_sha256": null,
@@ -2076,7 +2076,8 @@
     "media_type": "TEXT",
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
-    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖"
+    "note": "missed window",
+    "run_id": "46351730791"
   },
   {
     "id": "2026-12-21-facebook-parenting-windshield-usage",
