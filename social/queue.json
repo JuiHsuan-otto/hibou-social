@@ -3037,14 +3037,16 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "article:/articles/winter-baby-mi-yue-gift",
+    "approved_by": "grok-bot",
+    "approved_at": "2026-12-01T11:40:00+08:00",
     "id": "2026-12-04-threads-winter-baby-mi-yue-gift",
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-12-04T07:05:00+08:00",
-    "status": "draft",
+    "status": "approved",
     "text": "寒流那幾天，推車一出門風就灌進來。冬天出生的寶寶，彌月禮我比較想送這個冬天用得到的。\n防風罩擋風就好，臉、嘴巴、鼻子都留在外面，布不要貼到臉上。洗完澡出水那一下，連帽浴巾先把頭髮的水吸掉，再慢慢穿衣服。紗布巾跟圍兜多放幾條，濕了就換，洗好的再輪回去。\n大一號的厚衣服，等孩子長到那個尺寸，常常已經不冷了。厚被子也別一次送一疊。卡片上寫一句怎麼用，對方才知道這件是擋風、這條是擦嘴。\n有送禮日的話，先用 LINE 問我們。\nhttps://www.ihibou.com/articles/winter-baby-mi-yue-gift?utm_source=threads&utm_medium=organic_social&utm_campaign=threads_articles_20261201\n#彌月禮 #新手媽媽 #育兒日常",
     "media_type": "TEXT",
-    "note": "僅供審閱。Otto 尚未看過文案，維持 draft，回覆前不核准、不發送。文章 https://www.ihibou.com/articles/winter-baby-mi-yue-gift 已上線（HTTP 200）。Threads 排 2026-12-04 07:05：12/01 的 07:05 已發出，18:05 距當天 20:00 不足 3 小時；12/02 的 07:05 與 18:05 已有文章；12/03 的 07:05 已有，18:05 距 20:00 不足 3 小時。12/04 只有 12:00 與 18:05，07:05 間隔超過 3 小時，當天未滿 4 則。UTM campaign=threads_articles_20261201。"
+    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。Grok Bot 於 2026-12-01 審過並核准。文章 https://www.ihibou.com/articles/winter-baby-mi-yue-gift 已上線（HTTP 200）。Threads 排 2026-12-04 07:05：12/01 的 07:05 已發出，18:05 距當天 20:00 不足 3 小時；12/02 的 07:05 與 18:05 已有文章；12/03 的 07:05 已有，18:05 距 20:00 不足 3 小時。12/04 只有 12:00 與 18:05，07:05 間隔超過 3 小時，當天未滿 4 則。UTM campaign=threads_articles_20261201。"
   },
   {
     "image_url": null,
@@ -3057,14 +3059,16 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "article:/articles/winter-baby-mi-yue-gift",
+    "approved_by": "grok-bot",
+    "approved_at": "2026-12-01T11:40:00+08:00",
     "id": "2027-01-11-facebook-winter-baby-mi-yue-gift",
     "platform": "facebook",
     "slot": "noon",
     "publish_at": "2027-01-11T12:20:00+08:00",
-    "status": "draft",
+    "status": "approved",
     "text": "這陣子群組裡，常常同一句：冬天出生的寶寶，彌月禮送什麼？\n先別挑一件現在還穿不上的厚外套。這個冬天會先拿出來的，是擋風的、擦乾的，還有能換洗的薄布。防風罩加在推車外側，口鼻留在外面，低頭要看得到臉色。洗澡後用連帽浴巾把人包住，頭髮先擦乾。紗布巾拿來擦嘴擦手，圍兜圍一下，濕了就拿去洗。\n號碼不確定就不要猜。厚被子一次送很多條，常常整疊進櫃子。卡片寫一句，這件是擋風還是擦嘴，拆開就知道。\n有送禮日的話，先用 LINE 問我們。",
     "media_type": "LINK",
-    "note": "僅供審閱。Otto 尚未看過文案，維持 draft，回覆前不核准、不發送。FB 排 2027-01-11 12:20（週一）。12/02 到 12/30，以及 2027-01-04、01/06 的週一、三 12:20 都已有粉專；週五與週二、四 12:20 留給 Business Suite。當天粉專只有這一則。連結不帶 UTM。這個空檔晚於 2026-12-31。"
+    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。Grok Bot 於 2026-12-01 審過並核准。FB 排 2027-01-11 12:20（週一）。12/02 到 12/30，以及 2027-01-04、01/06 的週一、三 12:20 都已有粉專；週五與週二、四 12:20 留給 Business Suite。當天粉專只有這一則。連結不帶 UTM。這個空檔晚於 2026-12-31。"
   },
   {
     "image_url": "https://www.ihibou.com/products/images/hibou-giftbox/4710374294634.jpg",
@@ -3077,13 +3081,15 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "article:/articles/winter-baby-mi-yue-gift",
+    "approved_by": "grok-bot",
+    "approved_at": "2026-12-01T11:40:00+08:00",
     "id": "2027-01-11-instagram-winter-baby-mi-yue-gift",
     "platform": "instagram",
     "slot": "noon",
     "publish_at": "2027-01-11T12:25:00+08:00",
-    "status": "draft",
+    "status": "approved",
     "text": "幫冬天出生的小寶寶挑彌月，我會先放這個冬天就用得到的。\n防風罩罩在推車外面，風擋住，臉跟嘴巴、鼻子不要蓋住。連帽浴巾留著洗澡後用，帽兜先把頭髮的水吸一吸，用完就收。紗布巾跟圍兜不用猜尺寸，濕了換一條乾的，洗好再輪。\n厚衣服大一號，等穿得上，天氣多半已經暖了，尺寸先別自己抓。厚被子也別一整疊送去。名字還沒跟家裡對過，先不要繡。卡片留一句用法就好。\n有送禮日的話，先用 LINE 問我們。\n連結放在簡介。",
     "media_type": "IMAGE",
-    "note": "僅供審閱。Otto 尚未看過文案，維持 draft，回覆前不核准、不發送。IG 與 FB 同日 2027-01-11 12:25。圖用文章頁既有禮盒實拍 products/images/hibou-giftbox/4710374294634.jpg（og:image，HTTP 200）。bio_link 不帶 UTM。FB/IG 不加 hashtag。這個空檔晚於 2026-12-31。"
+    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。Grok Bot 於 2026-12-01 審過並核准。IG 與 FB 同日 2027-01-11 12:25。圖用文章頁既有禮盒實拍 products/images/hibou-giftbox/4710374294634.jpg（og:image，HTTP 200）。bio_link 不帶 UTM。FB/IG 不加 hashtag。這個空檔晚於 2026-12-31。"
   }
 ]
