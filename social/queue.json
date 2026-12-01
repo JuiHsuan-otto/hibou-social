@@ -2130,7 +2130,7 @@
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-12-02T07:05:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "新生禮拆開那一刻，媽媽最在意的通常是：這個每天用得到嗎？\n三位媽媽的開箱和試用心得，放在這裡。\nhttps://www.ihibou.com/journals/family-stories-baby-gifts",
     "image_url": null,
     "image_sha256": null,
@@ -2145,7 +2145,8 @@
     "media_type": "TEXT",
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
-    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖"
+    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖",
+    "run_id": "46767389138"
   },
   {
     "id": "2026-12-23-facebook-family-stories-baby-gifts",
