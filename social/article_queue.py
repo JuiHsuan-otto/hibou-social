@@ -47,7 +47,8 @@ PLATFORM_SLOTS = (
 # Thursday 12:20 are left for the Business Suite parenting relay.
 ARTICLE_WEEKDAYS = (0, 2, 4)
 FORBIDDEN_MINUTES = {(7, 30), (12, 30), (18, 30), (21, 30)}
-THREADS_DAY_CAP = 4
+# Keep in step with DAILY_POST_CAP in publish.py (Otto raised 4 to 15 on 2026-12-02).
+THREADS_DAY_CAP = 15
 LOOKAHEAD_DAYS = 60
 ACTIVE = ('draft', 'approved', 'publishing', 'published', 'posted_by_chrome')
 META_TAG_RE = re.compile(r'<meta\s+([^>]+?)>', re.I)
