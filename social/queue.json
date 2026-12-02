@@ -2573,7 +2573,7 @@
     "platform": "facebook",
     "slot": "noon",
     "publish_at": "2026-12-02T12:20:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "坐月子這一個月，家裡每天都在洗、在晾、在等乾。\n月子中心要自備哪些、在家紗布巾怎麼輪、夜裡誰起來、朋友什麼時候來看比較剛好，這篇一次整理好。媽媽身體的部分，還是交給產科醫師和護理師最準。",
     "image_url": null,
     "image_sha256": null,
@@ -2589,7 +2589,12 @@
     "approved_by": "grok-bot",
     "approved_at": "2026-11-24T11:10:00+08:00",
     "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫，Threads 提早排在 18:05（避開 12:00/20:00 與固定時段） 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
-    "run_id": "46811496228"
+    "run_id": "46811496228",
+    "container_id": null,
+    "published_id": "704258603022785_1600865145408718",
+    "permalink": "https://www.facebook.com/1591363026358930/posts/1600865145408718",
+    "published_at": "2026-12-02T12:40:20+08:00",
+    "error": null
   },
   {
     "id": "2026-12-02-instagram-postpartum-confinement-prep",
