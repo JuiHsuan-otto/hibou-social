@@ -323,17 +323,23 @@ class PublishTests(Base):
         self.assertEqual(api.posts, [])
         self.assertEqual(self.queue_path.read_bytes(), self.queue_before)
 
-    def test_daily_cap_of_four_top_level_posts(self):
-        recent = [{'id': str(i), 'text': f'早安貼文 {i}', 'timestamp': f'2026-10-30T0{i}:00:00+0000', 'permalink': ''}
-                  for i in range(4)]
-        api = FakeThreads(recent=recent)
+    def cap_recent(self, count):
+        return [{'id': str(i), 'text': f'早安貼文 {i}', 'timestamp': f'2026-10-30T{i:02d}:00:00+0000', 'permalink': ''}
+                for i in range(count)]
+
+    def test_daily_cap_of_fifteen_top_level_posts(self):
+        api = FakeThreads(recent=self.cap_recent(15))
         self.assertEqual(self.run_publish(api), 1)
         self.assertEqual(api.posts, [])
         self.assertEqual(self.queue()[0]['status'], 'approved')
 
+    def test_fourteen_top_level_posts_still_allow_one_more(self):
+        api = FakeThreads(recent=self.cap_recent(14))
+        self.assertEqual(self.run_publish(api), 0)
+        self.assertEqual(self.queue()[0]['status'], 'published')
+
     def test_test_posts_do_not_count_toward_cap(self):
-        recent = [{'id': str(i), 'text': f'早安貼文 {i}', 'timestamp': f'2026-10-30T0{i}:00:00+0000', 'permalink': ''}
-                  for i in range(4)]
+        recent = self.cap_recent(15)
         self.write_queue([self.entry(id='t1', slot='test', approved_by='otto')])
         api = FakeThreads(recent=recent)
         self.assertEqual(self.run_publish(api, '--entry-id', 't1'), 0)

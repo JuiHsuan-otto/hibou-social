@@ -55,7 +55,7 @@ API = 'https://graph.threads.net/v1.0'
 TOKEN_DAYS = 60
 TOKEN_WARN_DAYS, TOKEN_ALARM_DAYS = 10, 3
 QUOTA_STOP = 240           # Threads allows 250 API posts per rolling 24 hours
-DAILY_POST_CAP = 4         # 3 trend posts + 1 bedtime post per Taipei day; test posts excluded
+DAILY_POST_CAP = 15        # top-level Threads posts per Taipei day, queue + Claude trend/bedtime tasks; Otto raised 4 to 15 on 2026-12-02; test posts excluded
 RECENT_LIMIT = 25          # recent posts read for the duplicate check and the daily cap
 POLL_EVERY, POLL_MAX, POLL_FALLBACK = 5, 60, 30
 # Video containers stay IN_PROGRESS longer than images. Threads troubleshooting

@@ -73,7 +73,7 @@
 3. 真的要發之前，先把狀態改成 `publishing` 並推回 GitHub，推不上去就不發。
 4. 看到卡在 `publishing` 的項目，只會提醒人工核對，絕不自動重試。
    - 核對方法：去 @lovehibou 看那則有沒有出現，再把狀態改成 `published` 或 `failed`。
-5. 同一天（台北時間）最多 4 則一般 Threads 貼文，測試貼文不算。Facebook 與 Instagram 也不算進這 4 則。
+5. 同一天（台北時間）最多 15 則一般 Threads 貼文（Otto 2026-12-02 由 4 則放寬），測試貼文不算。Facebook 與 Instagram 也不算進這 15 則。
 
 **每次發文前還會先檢查：**
 - token 是不是 lovehibou 的，而且帳號 id 也要對得上。不對就整批停止、一則都不發。
