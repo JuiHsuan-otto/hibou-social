@@ -881,7 +881,7 @@
   {
     "id": "2026-12-01-evening-embroidery",
     "slot": "evening",
-    "publish_at": "2026-12-01T20:00:00+08:00",
+    "publish_at": "2026-12-03T12:00:00+08:00",
     "media_type": "TEXT",
     "text": "繡名字最常卡住的，其實不是花色，是寫法。\n小名還是大名、要不要加姓、中文還是英文，英文的大小寫也要確認，Emma 跟 EMMA 繡出來就是兩回事。\n如果名字還沒定案，可以送不繡字的版本，或直接問對方名字取好了沒。\n拿不定主意，或有送禮日的話，先用 LINE 問我們。\nhttps://www.ihibou.com/guides/baby-name-embroidery?utm_source=threads&utm_medium=organic_social&utm_campaign=threads_dec_20261130",
     "image_url": null,
@@ -892,11 +892,10 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "threads_drafts_20261130_1220",
-    "status": "skipped",
+    "status": "approved",
     "approved_by": "otto",
     "approved_at": "2026-11-14T18:12:00+08:00",
-    "note": "missed window",
-    "run_id": "46658044393"
+    "note": "rescheduled per Otto on 2026-12-02: 12/01 20:00 slot missed, moved to 12/03 12:00; text unchanged"
   },
   {
     "id": "2026-12-02-noon-hanky",
