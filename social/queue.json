@@ -2601,7 +2601,7 @@
     "platform": "instagram",
     "slot": "noon",
     "publish_at": "2026-12-02T12:25:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "月子期間最常聽到的一句：「那條紗布巾乾了沒？」\n一條在用、一條在洗、一條在晾，冬天再多留幾條，就不會手忙腳亂。朋友來訪約白天、時間短短的，媽媽和寶寶都比較好休息。\n連結放在簡介。",
     "image_url": "https://www.ihibou.com/images/content-relay-w09/home-hero.jpg",
     "image_sha256": null,
@@ -2617,7 +2617,12 @@
     "approved_by": "grok-bot",
     "approved_at": "2026-11-24T11:10:00+08:00",
     "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫，Threads 提早排在 18:05（避開 12:00/20:00 與固定時段） 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
-    "run_id": "46811496228"
+    "run_id": "46811496228",
+    "container_id": "18476426188189785",
+    "published_id": "17963281923269593",
+    "permalink": "https://www.instagram.com/p/Dgbt9anGpGs/",
+    "published_at": "2026-12-02T12:40:36+08:00",
+    "error": null
   },
   {
     "id": "2026-11-30-threads-baby-shou-xian-guide",
