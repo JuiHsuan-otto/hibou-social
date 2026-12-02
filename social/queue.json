@@ -2701,7 +2701,7 @@
     "platform": "threads",
     "slot": "evening",
     "publish_at": "2026-12-02T18:05:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "滿週歲前後，很多家庭會在家擺一場抓周。日子可以自己調，物品也不用一次備齊；一本書、一個球、一條圍兜，擺得出去就行。\n小的、尖的先拿開，大人坐在旁邊就好。寶寶抓幾分鐘、拍到照，累了就收，不用硬留到抓完。\nhttps://www.ihibou.com/articles/baby-zhuazhou-first-birthday?utm_source=threads&utm_medium=organic_social&utm_campaign=threads_articles_20261126\n#抓周 #寶寶週歲 #新手爸媽 #育兒日常",
     "image_url": null,
     "image_sha256": null,
@@ -2716,7 +2716,8 @@
     "media_type": "TEXT",
     "approved_by": "grok-bot",
     "approved_at": "2026-11-26T11:20:00+08:00",
-    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。Threads 排 12/02 18:05（11/26、11/28、11/30 的 18:05 已有文章；其間晚上 20:00 貼文距 18:05 不足 3 小時）。FB/IG 接在 12/28 之後的下一個週三 12/30（週五留給 Business Suite）。圖用官網既有商品照 hibou-giftbox/4710374294634.jpg"
+    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。Threads 排 12/02 18:05（11/26、11/28、11/30 的 18:05 已有文章；其間晚上 20:00 貼文距 18:05 不足 3 小時）。FB/IG 接在 12/28 之後的下一個週三 12/30（週五留給 Business Suite）。圖用官網既有商品照 hibou-giftbox/4710374294634.jpg",
+    "run_id": "46869998092"
   },
   {
     "id": "2026-12-09-facebook-baby-zhuazhou-first-birthday",
