@@ -892,10 +892,11 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "threads_drafts_20261130_1220",
-    "status": "approved",
+    "status": "publishing",
     "approved_by": "otto",
     "approved_at": "2026-11-14T18:12:00+08:00",
-    "note": "rescheduled per Otto on 2026-12-02: 12/01 20:00 slot missed, moved to 12/03 12:00; text unchanged"
+    "note": "rescheduled per Otto on 2026-12-02: 12/01 20:00 slot missed, moved to 12/03 12:00; text unchanged",
+    "run_id": "47033444113"
   },
   {
     "id": "2026-12-02-noon-hanky",
