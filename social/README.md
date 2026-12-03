@@ -145,6 +145,7 @@ bash social/refresh_token.sh
 - `validate.py`：佇列檢查，CI 和發文前都會跑。
 - `approve.py`：把草稿改成核准，`approved_at` 取當下時間。預設只印出，加 `--write` 才寫。
 - `check_approvals.py`：PR 檢查，核准時間不能晚於寫入它的提交。
+- `scan_history.py`：PR 的 CI 會跑。掃整段 git 歷史的每個修改和每則提交說明（標題與內文），看有沒有像 Meta／Threads token 的字串。只略過每個提交自己的編號那一行；抓到時只印前 6 個字，不印整串。
 - `import_schedule.py`：把 Mac 上 `schedule.json` 的睡前文轉進佇列。預設只印出、不寫入；加 `--write` 才寫。它只讀 `schedule.json`，不會改那個檔。
 - `tests/`：用假的 Threads API 測試，不連網路：`python3 -m unittest discover -s social/tests -v`。
 - 發文流程寫回 `main` 的是 `social/queue.json` 和 `social/receipts/`。如果剛好有別人同時推送，程式會先抓最新的 `main`，再把自己那一筆狀態重新套上去，不會手動合併 JSON。
