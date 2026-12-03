@@ -54,13 +54,18 @@
 | `topic_tag` | Threads 主題，例如「育兒日常」「帶娃出門崩潰日記」。Facebook 與 Instagram 不要填 |
 | `self_reply` | 發完後自己回覆的導流文字，例如 `{"text": "延伸看：https://www.ihibou.com/..."}`；不需要就填 `null` |
 | `pin_after_post` | 要釘選就填 `true`。API 不能釘選，發完會標 `needs_pin`，要人工去釘 |
-| `approved_by`、`approved_at` | 誰在什麼時候核准 |
+| `approved_by`、`approved_at` | 誰在什麼時候核准。`approved_at` 用 `approve.py` 依核准當下的時間寫入，不手填（見下方） |
+| `approval_note` | 核准紀錄的補充說明，例如事後發現核准時間是預填的。只是紀錄，不影響發文 |
 
 以下欄位由程式自己填，人不用填：`container_id`、`published_id`、`permalink`、`published_at`、`reply_id`、`run_id`、`error`、`needs_pin`。
 
 **誰可以核准：**
 - 一般貼文由 Claude 依授權書第六節核准。
 - 測試貼文（`slot: test`），以及切換後第一週的第一批，要 Otto 回「同意」，`approved_by` 寫 `otto`。
+
+**怎麼核准：** 用 `python3 social/approve.py --by claude 項目id …`，先印出、確認後加 `--write`。`approved_at` 由程式取核准當下的時間，不能自己填。只有 `draft` 能核准，整個佇列仍要過 `validate.py` 才會寫入。
+- PR 的 CI 會跑 `check_approvals.py`：這個 PR 新增或改過的 `approved_at`，不能晚於寫入它的那個提交的時間（容許 5 分鐘時鐘誤差），也不能晚於現在。之前 PR #34 等幾批把核准時間事先填成之後的時間，紀錄就看不出真正何時核准（B-20261201-06）。
+- 沒改到 `approved_at` 的舊紀錄不會被檢查。
 
 ## 四、為什麼不會重發
 
@@ -138,6 +143,8 @@ bash social/refresh_token.sh
 - `meta_publish.py`：粉專連結貼文、Instagram 單圖與輪播。token 只從環境變數進來。
 - `article_queue.py`：讀一篇活著的文章，產生三個平台的草稿。
 - `validate.py`：佇列檢查，CI 和發文前都會跑。
+- `approve.py`：把草稿改成核准，`approved_at` 取當下時間。預設只印出，加 `--write` 才寫。
+- `check_approvals.py`：PR 檢查，核准時間不能晚於寫入它的提交。
 - `import_schedule.py`：把 Mac 上 `schedule.json` 的睡前文轉進佇列。預設只印出、不寫入；加 `--write` 才寫。它只讀 `schedule.json`，不會改那個檔。
 - `tests/`：用假的 Threads API 測試，不連網路：`python3 -m unittest discover -s social/tests -v`。
 - 發文流程寫回 `main` 的是 `social/queue.json` 和 `social/receipts/`。如果剛好有別人同時推送，程式會先抓最新的 `main`，再把自己那一筆狀態重新套上去，不會手動合併 JSON。
@@ -197,7 +204,7 @@ python3 social/article_queue.py --file urls.txt --write
 | Facebook | 12:20 | 12:45 那班 | 連結貼文，點下去就是那篇文章 |
 | Instagram | 12:25 | 12:45 那班 | 單圖或輪播。說明不能放網址，所以寫「連結放在簡介」 |
 
-這三個時間刻意不是 07:30、12:30、18:30、21:30，也不是同一分鐘。Facebook、Instagram 用的是 HiBOU 發文規則的 12:20 文章時段，只排**週一、三、五**（週二、四留給 Business Suite 的育兒文接力），跟 16:30／20:30 短片、20:35 限動都隔 3 小時以上。已經有別的 12:20 貼文的日子用 `--busy-dates 2026-12-11,2026-12-18` 跳過。現有的 12:00、20:00 Threads 貼文不會被改到。一天若已經有 15 則 Threads，文章那則會改排到下一天。這 15 則只算 Threads，粉專和 Instagram 不算。草稿不會自己變核准，要有人把 `status` 改成 `approved` 並填 `approved_by`、`approved_at` 才會進發送流程。
+這三個時間刻意不是 07:30、12:30、18:30、21:30，也不是同一分鐘。Facebook、Instagram 用的是 HiBOU 發文規則的 12:20 文章時段，只排**週一、三、五**（週二、四留給 Business Suite 的育兒文接力），跟 16:30／20:30 短片、20:35 限動都隔 3 小時以上。已經有別的 12:20 貼文的日子用 `--busy-dates 2026-12-11,2026-12-18` 跳過。現有的 12:00、20:00 Threads 貼文不會被改到。一天若已經有 15 則 Threads，文章那則會改排到下一天。這 15 則只算 Threads，粉專和 Instagram 不算。草稿不會自己變核准，要有人用 `approve.py` 核准（`status` 變 `approved`，`approved_at` 取當下時間）才會進發送流程。
 
 Instagram 的說明裡沒有連結。`bio_link` 記的是這篇文章的網址，發出去之前要先到 Instagram 把簡介連結改成這個網址。模擬時也會再提醒一次。
 

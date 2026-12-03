@@ -27,6 +27,14 @@ jobs:
       - name: Validate queue
         run: python3 social/validate.py social/queue.json
 
+      - name: Approval times are not filled in ahead
+        # Every approved_at this pull request adds or changes must be no later
+        # than the commit that wrote it (B-20261201-06). Unchanged records are skipped.
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 social/check_approvals.py --base "$BASE_SHA" --head "$HEAD_SHA"
+
       - name: No tokens in history
         run: |
           # The [..] brackets keep this line from matching itself.
