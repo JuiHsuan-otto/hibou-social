@@ -3179,10 +3179,11 @@
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-12-05T07:05:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "手機裡寶寶的照片一天比一天多，每個月那一張卻常常忘了拍。\n我們把小鷹畫成月齡卡，0 到 12 個月，再加彌月、收涎、週歲，免費下載，不用登入。\n印出來放在旁邊拍，或直接用手機套框都可以。每個月同一條毯子、同一個位置，一年後排在一起就看得出長了多少。\n卡片是紙做的，別讓寶寶拿去咬，拍完收好，不要留在床上。\nhttps://www.ihibou.com/guides/baby-month-cards?utm_source=threads&utm_medium=organic_social&utm_campaign=threads_list_20261202\n#月齡照 #新手媽媽 #育兒日常",
     "media_type": "TEXT",
-    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險導流；清單型短文＋連結（對齊 noon-outing-bag／gauze-washing 高觀看格式），2026-12-02 grok-bot 審過並核准。連結頁已上線（HTTP 200、在 sitemap）。Threads 排 12/05（六）07:05：當天只有 20:00 一則，間隔超過 3 小時，當天 2 則。"
+    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險導流；清單型短文＋連結（對齊 noon-outing-bag／gauze-washing 高觀看格式），2026-12-02 grok-bot 審過並核准。連結頁已上線（HTTP 200、在 sitemap）。Threads 排 12/05（六）07:05：當天只有 20:00 一則，間隔超過 3 小時，當天 2 則。",
+    "run_id": "47444762893"
   },
   {
     "image_url": null,
