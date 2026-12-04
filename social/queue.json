@@ -2791,7 +2791,7 @@
     "platform": "threads",
     "slot": "evening",
     "publish_at": "2026-12-04T18:05:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "冷氣團一來，半夜最常做的事，就是走到床邊想再幫寶寶蓋一條。\n先別急，摸一下後頸。溫溫的就剛好，濕濕的反而是穿太多了。\n真的要加，就加在身上：多一件薄的，或換一件穿著式睡袋，床上照樣空空的。\nhttps://www.ihibou.com/articles/baby-winter-sleep-warmth?utm_source=threads&utm_medium=organic_social&utm_campaign=threads_articles_20261124",
     "image_url": null,
     "image_sha256": null,
@@ -2807,7 +2807,12 @@
     "approved_by": "grok-bot",
     "approved_at": "2026-11-24T11:10:00+08:00",
     "note": "重排 2026-11-26 錯過的文章導流，文案相同。11/28 18:05 已有坐月子；11/29、12/01、12/03 的 20:00 距 18:05 不足 3 小時；11/30 與 12/02 已滿 3 則。改 12/04 18:05。",
-    "run_id": "47313662868"
+    "run_id": "47313662868",
+    "container_id": "17969343078228916",
+    "published_id": "17971907364242344",
+    "permalink": "https://www.threads.com/@lovehibou/post/DghdiXBoZdz",
+    "published_at": "2026-12-04T18:12:32+08:00",
+    "error": null
   },
   {
     "id": "2026-12-06-threads-evening-bib-round",
