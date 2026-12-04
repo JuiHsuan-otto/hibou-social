@@ -965,10 +965,15 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "threads_drafts_20261130_1220",
-    "status": "publishing",
+    "status": "published",
     "approved_by": "otto",
     "approved_at": "2026-11-14T18:12:00+08:00",
-    "run_id": "47264795486"
+    "run_id": "47264795486",
+    "container_id": "17969319657228916",
+    "published_id": "18345567454258441",
+    "permalink": "https://www.threads.com/@lovehibou/post/Dgg0VUhGyyo",
+    "published_at": "2026-12-04T12:12:33+08:00",
+    "error": null
   },
   {
     "id": "2026-12-05-evening-corporate-gifts",
