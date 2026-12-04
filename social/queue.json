@@ -965,9 +965,10 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "threads_drafts_20261130_1220",
-    "status": "approved",
+    "status": "publishing",
     "approved_by": "otto",
-    "approved_at": "2026-11-14T18:12:00+08:00"
+    "approved_at": "2026-11-14T18:12:00+08:00",
+    "run_id": "47264795486"
   },
   {
     "id": "2026-12-05-evening-corporate-gifts",
