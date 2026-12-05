@@ -989,10 +989,15 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "threads_drafts_20261130_1220",
-    "status": "publishing",
+    "status": "published",
     "approved_by": "otto",
     "approved_at": "2026-11-14T18:12:00+08:00",
-    "run_id": "47518371281"
+    "run_id": "47518371281",
+    "container_id": "17969470815228916",
+    "published_id": "18124203950471261",
+    "permalink": "https://www.threads.com/@lovehibou/post/DgkQD8AG6wR",
+    "published_at": "2026-12-05T20:12:32+08:00",
+    "error": null
   },
   {
     "id": "2026-12-06-noon-swaddle-stop",
