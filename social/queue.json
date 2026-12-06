@@ -3251,16 +3251,16 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "article:/articles/baby-first-lunar-new-year",
-    "approved_by": "grok-bot",
-    "approved_at": "2026-12-06T11:28:13+08:00",
-    "id": "2026-12-10-threads-list-baby-first-lunar-new-year",
+    "approved_by": "otto",
+    "approved_at": "2026-12-06T11:32:00+08:00",
+    "id": "2027-01-14-threads-list-baby-first-lunar-new-year",
     "platform": "threads",
     "slot": "morning",
-    "publish_at": "2026-12-10T07:05:00+08:00",
+    "publish_at": "2027-01-14T07:05:00+08:00",
     "status": "approved",
     "text": "第一次帶寶寶回娘家過年，最累的常常不是塞車，是到了以後一圈人搶著抱。\n先想好這幾件，過年會輕鬆很多：\n車上坐安全座椅，厚外套不要穿在安全帶下面，到了就抱出來\n不想給抱，在對方伸手前先說「他剛下車，先讓他看一下」\n年夜飯寶寶不用陪到最後一道，照平常的時間睡\n出發前把自己家和娘家那邊的春節門診查好，電話存進手機\n完整的帶娃清單放這裡\nhttps://www.ihibou.com/articles/baby-first-lunar-new-year?utm_source=threads&utm_medium=organic_social&utm_campaign=article_baby_first_lunar_new_year",
     "media_type": "TEXT",
-    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險導流；清單型短文＋連結（對齊 #35），文案已由 grok-bot 審過並核准。文章 https://www.ihibou.com/articles/baby-first-lunar-new-year 已上線（HTTP 200）。Threads 排 2026-12-10（四）07:05：12/09 的 07:05 已有 parenting-bib-guide；12/10 只有 12:00（noon-hooks）與 18:05（postpartum-confinement-prep），距 07:05 都超過 3 小時，當天原本 2 則。UTM campaign=article_baby_first_lunar_new_year。"
+    "note": "Otto 2026-12-06 11:32 核定這則正文，並把 Threads 從 2026-12-10 改到 2027-01-14（四）07:05。除夕是 2027-02-05，十二月發太早。當天另一則 Threads 是 20:00（bib360），間隔超過 12 小時，當天 2 則，沒有撞 07:30。正文未改。UTM campaign=article_baby_first_lunar_new_year。"
   },
   {
     "image_url": null,
@@ -3273,8 +3273,8 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "article:/articles/baby-first-lunar-new-year",
-    "approved_by": "grok-bot",
-    "approved_at": "2026-12-06T11:28:13+08:00",
+    "approved_by": "otto",
+    "approved_at": "2026-12-06T11:32:00+08:00",
     "id": "2027-01-13-facebook-baby-first-lunar-new-year",
     "platform": "facebook",
     "slot": "noon",
@@ -3282,7 +3282,7 @@
     "status": "approved",
     "text": "寶寶第一次過年，家裡群組最常討論的其實不是菜色，而是：回娘家要坐多久？到了誰會先抱？年夜飯要不要撐到收桌？\n我們把過年這幾天最常碰到的事整理成一篇：長途車程怎麼安排、親友想抱的時候怎麼溫和地說、守歲那晚寶寶睡哪裡比較安心，還有出發前記得先查兩邊的春節門診。\n第一次帶寶寶過年的爸媽，可以先存起來慢慢看。\nhttps://www.ihibou.com/articles/baby-first-lunar-new-year?utm_source=facebook&utm_medium=organic_social&utm_campaign=article_baby_first_lunar_new_year",
     "media_type": "LINK",
-    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案已由 grok-bot 審過並核准。FB 排 2027-01-13 12:20（週三）。12/07–12/30 與 2027-01-04、01/06、01/11 的週一、三 12:20 都已有粉專；週五與週二、四 12:20 留給 Business Suite。當天粉專沒有其他貼文。link 欄位不帶參數；正文連結 utm_source=facebook、utm_campaign=article_baby_first_lunar_new_year。審過文案末行的 hashtag 沒有放進正文（validate.py 不允許 Facebook 出現 #）。"
+    "note": "Otto 2026-12-06 11:32 核定這則正文與 2027-01-13 12:20，時間與正文沒有改。FB 排週三。12/07–12/30 與 2027-01-04、01/06、01/11 的週一、三 12:20 都已有粉專；週五與週二、四 12:20 留給 Business Suite。當天粉專沒有其他貼文。link 欄位不帶參數；正文連結 utm_source=facebook、utm_campaign=article_baby_first_lunar_new_year。審過文案末行的 hashtag 沒有放進正文（validate.py 不允許 Facebook 出現 #）。"
   },
   {
     "image_url": "https://www.ihibou.com/products/images/real-families/windshield-cynthia-20240217.jpg",
@@ -3295,8 +3295,8 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "article:/articles/baby-first-lunar-new-year",
-    "approved_by": "grok-bot",
-    "approved_at": "2026-12-06T11:28:13+08:00",
+    "approved_by": "otto",
+    "approved_at": "2026-12-06T11:32:00+08:00",
     "id": "2027-01-13-instagram-baby-first-lunar-new-year",
     "platform": "instagram",
     "slot": "noon",
@@ -3304,6 +3304,28 @@
     "status": "approved",
     "text": "過年帶寶寶回娘家，先想好這三件事就不慌。\n車上坐安全座椅，到了就抱出來，不讓座椅當床。\n有人伸手要抱，先笑笑說「他剛下車，讓他先看一下」。\n大人守歲，寶寶照平常的時間睡，睡的地方平平的，不放被子和玩偶。\n完整的帶娃清單放在官網喜福生活誌，搜尋「寶寶第一次過年」就找得到。\n連結放在簡介。",
     "media_type": "IMAGE",
-    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案已由 grok-bot 審過並核准。IG 與 FB 同日 2027-01-13 12:25，晚粉專 5 分鐘。圖用文章 og:image products/images/real-families/windshield-cynthia-20240217.jpg（HTTP 200）。bio_link 不帶 UTM。說明依驗證在文末補「連結放在簡介。」，hashtag 沒有放進正文。"
+    "note": "Otto 2026-12-06 11:32 核定這則正文與 2027-01-13 12:25，時間與正文沒有改。IG 與 FB 同日，晚粉專 5 分鐘。圖用文章 og:image products/images/real-families/windshield-cynthia-20240217.jpg（HTTP 200）。bio_link 不帶 UTM。說明依驗證在文末補「連結放在簡介。」，hashtag 沒有放進正文。"
+  },
+  {
+    "image_url": null,
+    "image_sha256": null,
+    "image_urls": null,
+    "video_url": null,
+    "link": "https://www.ihibou.com/articles/baby-first-lunar-new-year",
+    "bio_link": null,
+    "topic_tag": "育兒日常",
+    "self_reply": null,
+    "pin_after_post": false,
+    "source": "article:/articles/baby-first-lunar-new-year",
+    "approved_by": null,
+    "approved_at": null,
+    "id": "2027-01-29-threads-list-baby-first-lunar-new-year-reminder",
+    "platform": "threads",
+    "slot": "morning",
+    "publish_at": "2027-01-29T07:05:00+08:00",
+    "status": "draft",
+    "text": "除夕前一週，回娘家的包今晚先收好，比出發那天早上翻抽屜輕鬆。\n換洗衣物、尿布、家裡正在用的奶瓶或水杯，塞進一個袋子就好。常用的帶著，不用把每個抽屜都搬去娘家。\n要在那邊過夜的話，睡的地方先想好：平平的床面，讓寶寶仰睡，被子、枕頭、玩偶都不要放上去。覺得冷，加一件衣服就好。\n門口再看一眼：包包在、水壺裝好、手機有電。小東西忘了，到了再跟家人說。\n前一晚可以先看這篇\nhttps://www.ihibou.com/articles/baby-first-lunar-new-year?utm_source=threads&utm_medium=organic_social&utm_campaign=article_baby_first_lunar_new_year_reminder\n#育兒日常 #新手爸媽",
+    "media_type": "TEXT",
+    "note": "除夕（2027-02-05）前一週的提醒，角度是前一晚收包和過夜怎麼睡，跟 01-14 那則（到了被搶抱、安全座椅、年夜飯、春節門診）不同。2027-01-29（五）07:05：當天另一則 Threads 是 20:00（evening-custom），間隔超過 12 小時，當天 2 則，沒有撞 07:30。status 維持 draft，approved_by／approved_at 為 null；publish.py 只發 approved，這則不會出去。UTM campaign=article_baby_first_lunar_new_year_reminder。"
   }
 ]
