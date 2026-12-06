@@ -2237,7 +2237,7 @@
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-12-07T07:05:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "六重紗手帕、口水巾、拍嗝巾、防踢被，全部買齊之前先想想：家裡最常拿起來的是哪一件？\n從那件開始就好。\nhttps://www.ihibou.com/articles/parenting-6gauze-guide",
     "image_url": null,
     "image_sha256": null,
@@ -2252,7 +2252,8 @@
     "media_type": "TEXT",
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
-    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖"
+    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖",
+    "run_id": "47714752647"
   },
   {
     "id": "2026-12-28-facebook-parenting-6gauze-guide",
