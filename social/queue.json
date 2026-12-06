@@ -2840,10 +2840,11 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "threads_drafts_20261116_1129",
-    "status": "approved",
+    "status": "publishing",
     "approved_by": "otto",
     "approved_at": "2026-11-13T22:34:00+08:00",
-    "note": "重排 2026-11-25 錯過的貼文，文案相同。12/04 18:05 已排冬季睡眠文，這則接 12/06 20:00，與當天 12:00 相隔 8 小時。"
+    "note": "重排 2026-11-25 錯過的貼文，文案相同。12/04 18:05 已排冬季睡眠文，這則接 12/06 20:00，與當天 12:00 相隔 8 小時。",
+    "run_id": "47647915002"
   },
   {
     "image_url": null,
