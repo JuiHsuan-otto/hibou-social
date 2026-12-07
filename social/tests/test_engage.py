@@ -550,6 +550,43 @@ class EngageRunTests(unittest.TestCase):
         self.assertEqual(code, 0, self.stdout.getvalue())
         self.assertEqual(again.creates, 0)
 
+    def test_scan_line_says_what_was_read_and_why_it_was_skipped(self):
+        api = FakeThreads()
+        self.fixture(api)
+        code, _sleeps = self.execute(api, '--dry-run')
+        self.assertEqual(code, 0, self.stdout.getvalue())
+        output = self.stdout.getvalue()
+        self.assertIn('留言掃描：自己的貼文 1 則（有留言 1 則）', output)
+        self.assertIn('我們在別處的留言 1 則（有回覆 1 則）', output)
+        self.assertIn('讀到留言串 2 串、共 8 則', output)
+        self.assertIn('自己發的 2、已回過 1', output)
+        self.assertIn('待處理 5 則', output)
+        for name in ('mama_lin', 'dad_chen', 'spammer'):
+            self.assertNotIn(name, output)
+
+    def test_scan_line_flags_an_account_with_no_posts_read(self):
+        api = FakeThreads()
+        code, _sleeps = self.execute(api, '--dry-run')
+        self.assertEqual(code, 0, self.stdout.getvalue())
+        output = self.stdout.getvalue()
+        self.assertIn('留言掃描：自己的貼文 0 則', output)
+        self.assertIn('待處理 0 則', output)
+        self.assertIn('近 14 天沒有讀到任何自己的貼文', output)
+
+    def test_scan_counts_already_handled_comments(self):
+        api = FakeThreads()
+        self.fixture(api)
+        code, _sleeps = self.execute(api)
+        self.assertEqual(code, 0, self.stdout.getvalue())
+        self.stdout.seek(0)
+        self.stdout.truncate()
+        code, _sleeps = self.execute(api)
+        self.assertEqual(code, 0, self.stdout.getvalue())
+        output = self.stdout.getvalue()
+        self.assertIn('紀錄已處理 5', output)
+        self.assertIn('待處理 0 則', output)
+        self.assertEqual(len(self.posted_texts(api)), 4)
+
     def test_dry_run_posts_nothing_and_switch_blocks_live(self):
         api = FakeThreads()
         self.fixture(api)

@@ -284,6 +284,8 @@ class Runner:
         self.comment_count = 0
         self.candidate_count = 0
         self.skip_tallies = {}
+        self.scan = {}
+        self.scan_done = False
         self.discovery_on = False
         self._halt = None
         self.failed = False
@@ -485,6 +487,28 @@ class Runner:
 
     def tally(self, reason):
         self.skip_tallies[reason] = self.skip_tallies.get(reason, 0) + 1
+
+    def count_scan(self, key, amount=1):
+        self.scan[key] = self.scan.get(key, 0) + amount
+
+    def report_scan(self, waiting):
+        # One public-safe line: numbers only, no names and no comment text. It tells a zero
+        # that means "no new comments" apart from a zero that means "could not read them".
+        scan = self.scan
+        self.say(
+            f"留言掃描：自己的貼文 {scan.get('posts', 0)} 則（有留言 {scan.get('posts_with_replies', 0)} 則）、"
+            f"我們在別處的留言 {scan.get('own_replies', 0)} 則（有回覆 {scan.get('own_replies_with_replies', 0)} 則）、"
+            f"提及 {scan.get('mentions', 0)} 則；"
+            f"讀到留言串 {scan.get('threads_read', 0)} 串、共 {scan.get('items', 0)} 則；"
+            f"略過：自己發的 {scan.get('ours', 0)}、已回過 {scan.get('answered', 0)}、"
+            f"超過 {C.LOOKBACK_DAYS} 天 {scan.get('stale', 0)}、無帳號 {scan.get('no_username', 0)}、"
+            f"被隱藏 {scan.get('hidden', 0)}、紀錄已處理 {scan.get('handled', 0)}；"
+            f"待處理 {waiting} 則"
+        )
+        if scan.get('thread_errors'):
+            self.say(f"有 {scan['thread_errors']} 串留言讀取失敗，下一輪會再試", 'warning')
+        if not scan.get('posts') and not scan.get('posts_with_replies'):
+            self.say('近 14 天沒有讀到任何自己的貼文，請確認帳號與 token', 'warning')
 
     def flag(self, item, reason, own_permalink=None):
         self.human_count += 1
@@ -697,8 +721,11 @@ class Runner:
         except MissingScope:
             raise
         except ApiError as error:
+            self.count_scan('thread_errors')
             self.say(f'讀不到 {root_id} 的留言：{self.scrub(str(error))[:160]}', 'warning')
             return
+        self.count_scan('threads_read')
+        self.count_scan('items', len(items))
         answered = set()
         for item in items:
             if is_ours(item, self.username):
@@ -707,9 +734,16 @@ class Runner:
                     answered.add(parent)
         for item in items:
             source_id = media_id_of(item)
-            if not source_id or source_id in into or source_id in answered:
+            if not source_id or source_id in into:
                 continue
-            if not self.within_lookback(item) or is_ours(item, self.username):
+            if is_ours(item, self.username):
+                self.count_scan('ours')
+                continue
+            if source_id in answered:
+                self.count_scan('answered')
+                continue
+            if not self.within_lookback(item):
+                self.count_scan('stale')
                 continue
             when = C.parse_iso(item.get('timestamp'))
             record = {
@@ -740,8 +774,10 @@ class Runner:
         for post in posts:
             if not self.within_lookback(post):
                 continue
+            self.count_scan('posts')
             if post.get('has_replies') is False:
                 continue
+            self.count_scan('posts_with_replies')
             post_id = media_id_of(post)
             if not post_id:
                 continue
@@ -758,8 +794,12 @@ class Runner:
             self.say(f'token 沒有 {error.scope}，讀不到我們在別處的留言', 'notice')
             own_replies = []
         for reply in own_replies:
-            if not self.within_lookback(reply) or reply.get('has_replies') is False:
+            if not self.within_lookback(reply):
                 continue
+            self.count_scan('own_replies')
+            if reply.get('has_replies') is False:
+                continue
+            self.count_scan('own_replies_with_replies')
             reply_id = media_id_of(reply)
             if not reply_id:
                 continue
@@ -784,6 +824,7 @@ class Runner:
                     continue
                 if not self.within_lookback(mention):
                     continue
+                self.count_scan('mentions')
                 if mention.get('has_replies') is True:
                     try:
                         self.absorb(source_id, mention.get('permalink') or '', found, mention.get('text') or '')
@@ -805,13 +846,16 @@ class Runner:
         ordered = []
         for item in found.values():
             if not item.get('username'):
+                self.count_scan('no_username')
                 continue
             if C.is_hidden(item.get('hide_status')):
+                self.count_scan('hidden')
                 if item['source_id'] not in self.handled():
                     self.discard('reply', item, 'hidden')
                 continue
             ordered.append(item)
         ordered.sort(key=lambda item: (item.get('ts') or '', item['source_id']))
+        self.scan_done = True
         return ordered
 
     def already_on_post(self, post_id):
@@ -1038,7 +1082,13 @@ class Runner:
             return 1
         self.load_history()
         try:
-            for item in self.collect_replies():
+            inbound = self.collect_replies()
+            if self.scan_done:
+                done = self.handled()
+                already = sum(1 for item in inbound if item['source_id'] in done)
+                self.count_scan('handled', already)
+                self.report_scan(len(inbound) - already)
+            for item in inbound:
                 if self.reply_count >= C.REPLY_RUN_CAP:
                     self.say(f'本輪回覆已達 {C.REPLY_RUN_CAP} 則，其餘留給下一輪')
                     break
