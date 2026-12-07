@@ -2721,7 +2721,7 @@
     "platform": "instagram",
     "slot": "noon",
     "publish_at": "2026-12-07T12:25:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "討吉利的時候，家裡常說「收涎收乾乾，明年招小弟」，也有人說「收涎收乾乾，長大不流涎」。哪句順口就說哪句。\n硬餅乾只是拿來點嘴，不是給四個月寶寶吃的。圍兜扣好看看領口，布別蓋到鼻子，要睡了就拿下來。\n連結放在簡介。",
     "image_url": "https://www.ihibou.com/products/images/bib_round_outdoor.jpg",
     "image_sha256": null,
@@ -2737,7 +2737,12 @@
     "approved_by": "grok-bot",
     "approved_at": "2026-11-25T11:20:00+08:00",
     "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。Threads 改排 11/30 18:05：11/27 與 11/29 的 20:00 貼文距 18:05 不足 3 小時，11/28 18:05 已有文章。FB/IG 接在 12/23 之後的下一個週一 12/28（週五留給 Business Suite）。圖用官網既有商品照 bib_round_outdoor.jpg 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
-    "run_id": "47750462190"
+    "run_id": "47750462190",
+    "container_id": "18477159841189785",
+    "published_id": "18100881077556701",
+    "permalink": "https://www.instagram.com/p/DgolhHpDciP/",
+    "published_at": "2026-12-07T12:36:58+08:00",
+    "error": null
   },
   {
     "id": "2026-12-02-threads-baby-zhuazhou-first-birthday",
