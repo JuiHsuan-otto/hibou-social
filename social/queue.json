@@ -2898,10 +2898,11 @@
     "platform": "threads",
     "slot": "evening",
     "publish_at": "2026-12-08T18:05:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "冬天幫寶寶洗澡，最冷的其實不是泡水那一下，是剛出水、還沒包好的那一小段。\n洗之前先把浴室跟換衣服的地方弄暖，浴巾、衣服、尿布都攤在手邊。一出水先包住，頭髮先擦，再慢慢穿。\n暖氣別直吹寶寶，也留一點通風。\nhttps://www.ihibou.com/articles/baby-winter-bath?utm_source=threads&utm_medium=organic_social&utm_campaign=threads_articles_20261128",
     "media_type": "TEXT",
-    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。文章 PR hibou-website#249（5fa5a195）。Threads 排 12/08 18:05：12/08 只有 12:00 一則，距離 3 小時以上；11/28–12/04 的 18:05 已有文章，12/05–12/07 的 20:00 距 18:05 不足 3 小時。"
+    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。文章 PR hibou-website#249（5fa5a195）。Threads 排 12/08 18:05：12/08 只有 12:00 一則，距離 3 小時以上；11/28–12/04 的 18:05 已有文章，12/05–12/07 的 20:00 距 18:05 不足 3 小時。",
+    "run_id": "48037227479"
   },
   {
     "image_url": null,
