@@ -2369,7 +2369,7 @@
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-12-09T07:05:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "口水巾要挑三角、圓形還是 360°？\n口水巾平放量尺寸，其實看不太出來，扣起來的樣子才準。\n三角、圓形、360° 怎麼挑，一天要備幾條，這篇算給你看。\nhttps://www.ihibou.com/articles/parenting-bib-guide",
     "image_url": null,
     "image_sha256": null,
@@ -2385,7 +2385,8 @@
     "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖",
     "approval_note": "2026-12-09 Claude：開頭改成家長會問的問句（Otto 12/9「好，照做」；Meta 2026-12 Threads 指南＋近 80 篇數據：問句開頭的資訊文瀏覽多很多），其餘文字不變",
     "approved_by": "claude",
-    "approved_at": "2026-12-09T00:26:50+08:00"
+    "approved_at": "2026-12-09T00:26:50+08:00",
+    "run_id": "48184301241"
   },
   {
     "id": "2026-12-30-facebook-parenting-bib-guide",
