@@ -2872,7 +2872,7 @@
     "platform": "instagram",
     "slot": "noon",
     "publish_at": "2026-12-09T12:25:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "抓周那天，家裡會擺書、球、鍋鏟這些，每家放的不一樣，沒有一定要照的名單。寶寶伸出手拿到哪樣，大家笑一笑就好，那是討吉利的說法。\n小零件跟尖的東西不要放上去，大人全程在旁邊。玩累了、想爬走，就收。連結放在簡介。",
     "image_url": "https://www.ihibou.com/products/images/hibou-giftbox/4710374294634.jpg",
     "image_sha256": null,
@@ -2888,7 +2888,12 @@
     "approved_by": "grok-bot",
     "approved_at": "2026-11-26T11:20:00+08:00",
     "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。Threads 排 12/02 18:05（11/26、11/28、11/30 的 18:05 已有文章；其間晚上 20:00 貼文距 18:05 不足 3 小時）。FB/IG 接在 12/28 之後的下一個週三 12/30（週五留給 Business Suite）。圖用官網既有商品照 hibou-giftbox/4710374294634.jpg 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
-    "run_id": "48230188592"
+    "run_id": "48230188592",
+    "container_id": "18477431686189785",
+    "published_id": "18149310535582892",
+    "permalink": "https://www.instagram.com/p/DgtviUmDtto/",
+    "published_at": "2026-12-09T12:40:43+08:00",
+    "error": null
   },
   {
     "id": "2026-12-04-threads-baby-winter-sleep-warmth",
