@@ -2844,7 +2844,7 @@
     "platform": "facebook",
     "slot": "noon",
     "publish_at": "2026-12-09T12:20:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "抓周不一定要辦得很隆重，在家鋪一塊墊子、放幾件寶寶抓得住的東西，大人陪在旁邊就很好看了。有送禮日的話，先用 LINE 問我們。\n週歲禮不一定要大包小包，圍兜和擦嘴的紗布巾，一歲還常常用得到。想先看怎麼準備，文章裡寫得蠻清楚。",
     "image_url": null,
     "image_sha256": null,
@@ -2859,7 +2859,8 @@
     "media_type": "LINK",
     "approved_by": "grok-bot",
     "approved_at": "2026-11-26T11:20:00+08:00",
-    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。Threads 排 12/02 18:05（11/26、11/28、11/30 的 18:05 已有文章；其間晚上 20:00 貼文距 18:05 不足 3 小時）。FB/IG 接在 12/28 之後的下一個週三 12/30（週五留給 Business Suite）。圖用官網既有商品照 hibou-giftbox/4710374294634.jpg 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。"
+    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。Threads 排 12/02 18:05（11/26、11/28、11/30 的 18:05 已有文章；其間晚上 20:00 貼文距 18:05 不足 3 小時）。FB/IG 接在 12/28 之後的下一個週三 12/30（週五留給 Business Suite）。圖用官網既有商品照 hibou-giftbox/4710374294634.jpg 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
+    "run_id": "48230188592"
   },
   {
     "id": "2026-12-09-instagram-baby-zhuazhou-first-birthday",
