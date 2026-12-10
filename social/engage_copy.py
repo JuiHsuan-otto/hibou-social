@@ -270,6 +270,7 @@ REASON_LABEL = {
     'hidden': '已隱藏',
     'empty': '空白',
     'guardrail': '文案未過',
+    'no_llm': 'Gemini 不可用',
     'duplicate': '已處理過',
     'minor_photo': '未成年人照片',
     'politics': '政治',
