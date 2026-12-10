@@ -13,49 +13,51 @@ import validate as V
 
 GIFT_DATE_TEXT = '有送禮日的話，先用 LINE 問我們'
 
-# Phase B searches two HiBOU themes per run, three keywords each.
-# Six daily runs × 6 queries stays under the old self-limit of 500 queries
-# per 7 days, and far under Threads' current cap of 2,200 queries per 24 hours
-# (a query that returns nothing does not count). Themes rotate with the run,
-# so the six Taipei hours do not repeat the same searches.
+# Phase B rotates four HiBOU themes per run, two short keywords each.
+# Parents type these as single words. A space is a multi-keyword query and
+# comes back empty even when each word is common (2026-12-10: 「送禮 寶寶」).
+# Six daily runs × 8 queries is 48/day, under the old self-limit of 500 per
+# 7 days and under Threads' cap of 2,200 per 24 hours. A query that returns
+# nothing does not count. Themes rotate with the run, so the six Taipei hours
+# do not repeat the same pair of themes.
 ENGAGE_HOURS = (9, 11, 14, 16, 19, 22)
-THEMES_PER_RUN = 2
-KEYWORDS_PER_THEME = 3
+THEMES_PER_RUN = 4
+KEYWORDS_PER_THEME = 2
 THEMES = (
     {
         'id': 'miyue',
         'label': '彌月送禮',
-        'keywords': ('彌月禮', '送彌月', '彌月禮物', '滿月禮'),
+        'keywords': ('彌月', '彌月禮'),
     },
     {
         'id': 'newborn',
         'label': '新生兒準備',
-        'keywords': ('新生兒', '待產包', '孕期', '生產'),
+        'keywords': ('待產包', '新生兒'),
     },
     {
         'id': 'stroller',
         'label': '推車出門',
-        'keywords': ('推車', '推車防風', '推車蓋被', '推車出門'),
+        'keywords': ('推車', '推車出門'),
     },
     {
         'id': 'sleep',
-        'label': '寶寶睡眠',
-        'keywords': ('哄睡', '寶寶睡不著', '夜奶', '寶寶夜醒'),
+        'label': '寶寶哄睡',
+        'keywords': ('哄睡', '夜醒'),
     },
     {
         'id': 'warmth',
         'label': '換季保暖',
-        'keywords': ('寶寶冬天', '寶寶冷', '換季保暖', '寶寶蓋被'),
+        'keywords': ('寶寶冷', '換季保暖'),
     },
     {
         'id': 'month',
-        'label': '坐月子日常',
-        'keywords': ('坐月子', '月子', '第一胎', '育嬰假'),
+        'label': '坐月子',
+        'keywords': ('坐月子', '陪月'),
     },
     {
         'id': 'gift_friend',
         'label': '送禮給朋友的寶寶',
-        'keywords': ('送禮 寶寶', '朋友生了', '媽媽們', '同事生子'),
+        'keywords': ('朋友生了', '同事生了'),
     },
 )
 KEYWORDS = tuple(word for theme in THEMES for word in theme['keywords'])
@@ -805,8 +807,17 @@ def run_index(now):
     return now.toordinal() * len(ENGAGE_HOURS) + idx
 
 
+def probe_word(texts):
+    """Two characters from our own post, for a search-scope check. Not a theme keyword."""
+    for text in texts or ():
+        match = re.search(r'[\u4e00-\u9fff]{2}', str(text or ''))
+        if match:
+            return match.group(0)
+    return ''
+
+
 def discovery_queries(now):
-    """Two themes, three keywords each. The next scheduled hour moves on."""
+    """Four themes, two keywords each. The next scheduled hour moves on."""
     if not THEMES:
         return ()
     run = run_index(now)
@@ -833,19 +844,26 @@ def keyword_order(now):
     return tuple(item['keyword'] for item in discovery_queries(now))
 
 
-def keyword_search_params(keyword, now):
-    """RECENT text posts inside the lookback. TOP was ranking our own posts first."""
+def keyword_search_params(keyword, now, *, since=True):
+    """RECENT keyword search. TOP was ranking our own posts first.
+
+    media_type is left off. The keyword-search doc still lists TEXT as a
+    request filter, and also says omitting it returns every media type.
+    The same doc's response example is now media_type TEXT_POST, not TEXT.
+    https://developers.facebook.com/docs/threads/keyword-search
+    Image and video hits are dropped later, including TEXT_POST's siblings.
+    """
     if now.utcoffset() is None:
         raise ValueError('now must be timezone-aware')
-    since = int((now - timedelta(days=LOOKBACK_DAYS)).timestamp())
-    return {
+    params = {
         'q': keyword,
         'search_type': 'RECENT',
         'search_mode': 'KEYWORD',
-        'media_type': 'TEXT',
-        'since': str(since),
         'limit': '25',
     }
+    if since:
+        params['since'] = str(int((now - timedelta(days=LOOKBACK_DAYS)).timestamp()))
+    return params
 
 
 def build_prompt(kind, source_text, detail, context=''):

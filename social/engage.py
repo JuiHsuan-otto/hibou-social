@@ -12,7 +12,7 @@ is sent, and the dedupe log is not updated.
 
 Phase A reads replies and mentions from the last 14 days. Phase B (keyword
 comments) runs only when the token includes threads_keyword_search, unless
-THREADS_ENGAGE_DISCOVERY=false. Each run searches two HiBOU themes and comments
+THREADS_ENGAGE_DISCOVERY=false. Each run searches four HiBOU themes and comments
 on other people's recent text posts. Gemini writes those when it can; a
 specific fallback is used otherwise, and a generic line is not sent.
 
@@ -43,9 +43,15 @@ import engage_copy as C  # noqa: E402
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TAIPEI = timezone(timedelta(hours=8))
 API = 'https://graph.threads.net/v1.0'
+# Current keyword-search examples use this host. Reads and replies stay on
+# graph.threads.net, which is what the publish job still calls.
+# https://developers.facebook.com/docs/threads/keyword-search
+SEARCH_API = 'https://graph.threads.com/v1.0'
+KEYWORD_DOC = 'https://developers.facebook.com/docs/threads/keyword-search'
 BOT_NAME, BOT_EMAIL = 'hibou-social bot', 'noreply@ihibou.com'
 MEDIA_ID_RE = re.compile(r'^\d{5,30}$')
 POLL_EVERY, POLL_MAX = 2, 20
+RETRY_BACKOFF = 2
 FIELDS = (
     'id,text,username,timestamp,permalink,replied_to,is_reply,'
     'is_reply_owned_by_me,hide_status,has_replies,media_type,root_post'
@@ -101,8 +107,17 @@ class ApiError(Exception):
 
     @property
     def auth(self):
-        message = str(self.payload.get('message', self.body)).lower()
-        return self.payload.get('code') in (102, 190) or 'expired' in message or 'session has expired' in message
+        # A TLS failure ("certificate has expired") and a 5xx body are not a dead token.
+        # Only an OAuth error on a 4xx response is. Runs 48347204677 and 48391260258
+        # died on the first call and the same secret worked an hour later.
+        if self.status == 0 or self.status >= 500:
+            return False
+        if self.payload.get('code') in (102, 190):
+            return True
+        message = str(self.payload.get('message') or '').lower()
+        if 'session has expired' in message:
+            return True
+        return 'access token' in message and 'expired' in message
 
 
 def redact(value):
@@ -147,10 +162,26 @@ def permission_scope(error):
     return None
 
 
+def retryable(error):
+    """True when one backoff retry is safer than treating the call as fatal."""
+    if stop_reason(error):
+        return False
+    if error.status == 0 or error.status == 408 or error.status >= 500:
+        return True
+    if error.payload.get('is_transient') is True:
+        return True
+    return bool(error.auth)
+
+
+def api_url(path):
+    base = SEARCH_API if path == '/keyword_search' else API
+    return base + path
+
+
 def http_api(method, path, params, token):
     params = dict(params)
     params['access_token'] = token
-    url, data = API + path, None
+    url, data = api_url(path), None
     if method == 'GET':
         url += '?' + urllib.parse.urlencode(params)
     else:
@@ -289,6 +320,9 @@ class Runner:
         self.discovery_on = False
         self._halt = None
         self.failed = False
+        self.keyword_results = []
+        self.search_note = None
+        self.own_texts = []
         self.llm_ready = self.provider == 'gemini'
         run_id = self.env.get('GITHUB_RUN_ID')
         self.run_id = run_id
@@ -343,20 +377,36 @@ class Runner:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(''.join(json.dumps(row, ensure_ascii=False) + '\n' for row in self.rows), encoding='utf-8')
 
+    def api_failure_line(self, method, path, error, retry):
+        message = self.scrub(str(error.payload.get('message') or error.body or ''))[:160]
+        tail = f'，{RETRY_BACKOFF} 秒後重試一次' if retry else ''
+        return (
+            f'{method} {path} HTTP {error.status} '
+            f'code {error.payload.get("code")} subcode {error.payload.get("error_subcode")}'
+            f'{tail}：{message}'
+        )
+
     def call(self, method, path, params=None):
-        try:
-            return self._api(method, path, params or {}, self.token)
-        except ApiError as error:
-            if error.auth:
-                raise Abort('Threads token 無效或已過期，這輪停止。請 Otto 重新產生 token，'
-                            '更新 HIBOU_THREADS_TOKEN 與 HIBOU_THREADS_TOKEN_ISSUED') from None
-            reason = stop_reason(error)
-            if reason:
-                raise StopRun(reason, self.scrub(str(error))[:240]) from None
-            scope = permission_scope(error)
-            if scope:
-                raise MissingScope(scope) from None
-            raise
+        params = params or {}
+        for attempt in range(2):
+            try:
+                return self._api(method, path, params, self.token)
+            except ApiError as error:
+                if attempt == 0 and retryable(error):
+                    self.say(self.api_failure_line(method, path, error, retry=True), 'warning')
+                    self.pause(RETRY_BACKOFF)
+                    continue
+                if error.auth:
+                    self.say(self.api_failure_line(method, path, error, retry=False), 'error')
+                    raise Abort('Threads token 無效或已過期，這輪停止。請 Otto 重新產生 token，'
+                                '更新 HIBOU_THREADS_TOKEN 與 HIBOU_THREADS_TOKEN_ISSUED') from None
+                reason = stop_reason(error)
+                if reason:
+                    raise StopRun(reason, self.scrub(str(error))[:240]) from None
+                scope = permission_scope(error)
+                if scope:
+                    raise MissingScope(scope) from None
+                raise
 
     def paged(self, path, params, pages=2):
         params = dict(params)
@@ -373,22 +423,33 @@ class Runner:
         return rows
 
     def fetch_scopes(self):
-        try:
-            payload = self._api('GET', '/debug_token', {'input_token': self.token}, self.token)
-        except ApiError:
-            return None
-        data = payload.get('data') if isinstance(payload, dict) else None
-        if not isinstance(data, dict):
-            return None
-        if data.get('is_valid') is False:
-            raise Abort('Threads token 無效或已過期，這輪停止。請 Otto 重新產生 token')
-        names = []
-        for item in data.get('scopes') or data.get('granular_scopes') or []:
-            if isinstance(item, str):
-                names.append(item)
-            elif isinstance(item, dict) and item.get('scope'):
-                names.append(str(item['scope']))
-        return set(names)
+        payload = None
+        for attempt in range(2):
+            try:
+                payload = self._api('GET', '/debug_token', {'input_token': self.token}, self.token)
+            except ApiError as error:
+                if attempt == 0 and retryable(error):
+                    self.say(self.api_failure_line('GET', '/debug_token', error, retry=True), 'warning')
+                    self.pause(RETRY_BACKOFF)
+                    continue
+                return None
+            data = payload.get('data') if isinstance(payload, dict) else None
+            if not isinstance(data, dict):
+                return None
+            if data.get('is_valid') is False:
+                if attempt == 0:
+                    self.say('debug_token 回報 token 無效，2 秒後再確認一次', 'warning')
+                    self.pause(RETRY_BACKOFF)
+                    continue
+                raise Abort('Threads token 無效或已過期，這輪停止。請 Otto 重新產生 token')
+            names = []
+            for item in data.get('scopes') or data.get('granular_scopes') or []:
+                if isinstance(item, str):
+                    names.append(item)
+                elif isinstance(item, dict) and item.get('scope'):
+                    names.append(str(item['scope']))
+            return set(names)
+        return None
 
     def git(self, *args):
         return subprocess.run(['git', '-C', str(self.root), *args], capture_output=True, text=True)
@@ -775,6 +836,9 @@ class Runner:
             if not self.within_lookback(post):
                 continue
             self.count_scan('posts')
+            text = (post.get('text') or '').strip()
+            if text:
+                self.own_texts.append(text)
             if post.get('has_replies') is False:
                 continue
             self.count_scan('posts_with_replies')
@@ -867,6 +931,169 @@ class Runner:
             return False
         return any(is_ours(item, self.username) for item in items)
 
+    def search_keyword(self, params):
+        params = dict(params)
+        params['fields'] = SEARCH_FIELDS
+        query = params.get('q')
+        try:
+            found = self.paged('/keyword_search', params, pages=1)
+        except (MissingScope, StopRun):
+            raise
+        except ApiError as error:
+            return [], {
+                'q': query,
+                'status': error.status,
+                'count': 0,
+                'error_code': error.payload.get('code'),
+                'error_subcode': error.payload.get('error_subcode'),
+                'error': self.scrub(str(error.payload.get('message') or error.body or ''))[:180],
+                'since': bool(params.get('since')),
+            }
+        return found, {
+            'q': query,
+            'status': 200,
+            'count': len(found),
+            'error_code': None,
+            'error_subcode': None,
+            'error': None,
+            'since': bool(params.get('since')),
+        }
+
+    def log_keyword(self, item, info, note=''):
+        # Counts and our own query only. Never the token, never someone else's post.
+        self.keyword_results.append({
+            'q': info.get('q'),
+            'label': item.get('label'),
+            'status': info.get('status'),
+            'count': info.get('count'),
+            'error_code': info.get('error_code'),
+            'error_subcode': info.get('error_subcode'),
+            'error': info.get('error'),
+            'since': bool(info.get('since')),
+            'note': note or None,
+        })
+        suffix = f'（{note}）' if note else ''
+        extra = ''
+        if info.get('status') != 200 or info.get('error'):
+            extra = f" code {info.get('error_code')}：{info.get('error') or ''}"
+        level = None if info.get('status') == 200 and not info.get('error') else 'warning'
+        self.say(
+            f"關鍵字「{info.get('q')}」（{item.get('label')}）HTTP {info.get('status')}，"
+            f"讀到 {info.get('count')} 則{suffix}{extra}",
+            level,
+        )
+
+    def note_missing_search_scope(self):
+        self.search_note = 'token 沒有 threads_keyword_search，這輪不搜尋公開貼文'
+        self.say(self.search_note, 'notice')
+        self.discovery_on = False
+
+    def absorb_keyword_posts(self, item, found, seen, candidates):
+        for post in found:
+            source_id = media_id_of(post)
+            if not source_id or source_id in seen:
+                continue
+            seen.add(source_id)
+            normalized = {
+                'username': username_of(post),
+                'is_reply': as_bool(post.get('is_reply')),
+                'media_type': post.get('media_type'),
+                'text': post.get('text') or '',
+                'timestamp': C.parse_iso(post.get('timestamp')),
+                'has_replies': post.get('has_replies') is True,
+            }
+            reason = C.discovery_fit_reason(normalized, self.now(), (item['keyword'],))
+            if reason:
+                self.tally(reason)
+                continue
+            # Author and daily caps apply after ranking, so a better post
+            # from the same person is not dropped for an earlier weak one.
+            # Same post already handled in a previous run is still skipped.
+            block = C.comment_block_reason(
+                self.history + self.rows,
+                day=self.now().date().isoformat(),
+                author=self.author_key(normalized['username']),
+                source_id=source_id,
+                run_count=0,
+            )
+            if block == 'same_post':
+                self.tally(block)
+                continue
+            candidates.append({
+                'source_id': source_id,
+                'username': normalized['username'],
+                'text': normalized['text'],
+                'permalink': post.get('permalink') or '',
+                'root_url': post.get('permalink') or '',
+                'has_replies': normalized['has_replies'],
+                'timestamp': normalized['timestamp'],
+                'label': item['label'],
+            })
+
+    def probe_empty_search(self):
+        """One check against our own wording, so an empty search is not a silent 0."""
+        word = C.probe_word(self.own_texts)
+        if not word:
+            self.search_note = (
+                '關鍵字全部沒有讀到貼文，也沒有自己的近期貼文可對照。'
+                f'threads_keyword_search 在 Meta 審核通過前只回自己的貼文，敏感詞也會回空陣列：{KEYWORD_DOC}'
+            )
+            self.say(self.search_note, 'notice')
+            return
+        scoped = C.keyword_search_params(word, self.now(), since=False)
+        scoped['author_username'] = self.username
+        try:
+            own_rows, own_info = self.search_keyword(scoped)
+        except MissingScope:
+            self.note_missing_search_scope()
+            return
+        self.log_keyword({'label': '對照自己', 'keyword': word}, own_info, note=f'只查 @{self.username}')
+        opened = C.keyword_search_params(word, self.now(), since=False)
+        try:
+            public_rows, public_info = self.search_keyword(opened)
+        except MissingScope:
+            self.note_missing_search_scope()
+            return
+        self.log_keyword({'label': '對照公開', 'keyword': word}, public_info, note='不限帳號')
+        ours = others = 0
+        for post in public_rows:
+            if is_ours(post, self.username):
+                ours += 1
+            elif username_of(post):
+                others += 1
+        if own_rows and others == 0:
+            self.search_note = (
+                f'對照自己貼文裡的「{word}」：只查自己讀到 {len(own_rows)} 則，'
+                f'不限帳號則自己 {ours}、其他人 {others}。'
+                'token 雖有 threads_keyword_search，Meta 在審核通過前只搜得到自己的貼文，'
+                f'公開留言要等核准：{KEYWORD_DOC}'
+            )
+        elif others:
+            self.search_note = (
+                f'對照「{word}」不限帳號讀到其他人 {others} 則，這輪主題關鍵字沒有打中。'
+            )
+        else:
+            self.search_note = (
+                f'對照自己貼文裡的「{word}」也是 {public_info.get("count")} 則'
+                f'（HTTP {public_info.get("status")}）。查詢有回應，這個詞也沒有結果。'
+                f'敏感詞或對不到索引的 q 會回空陣列：{KEYWORD_DOC}'
+            )
+        self.say(self.search_note, 'notice')
+
+    def explain_keyword_scope(self, candidates):
+        own_hits = self.skip_tallies.get('own_account', 0)
+        other_hits = sum(value for key, value in self.skip_tallies.items() if key != 'own_account')
+        if own_hits and not candidates and not other_hits:
+            self.search_note = (
+                f'關鍵字只看到自己的貼文（自己 {own_hits} 則，其他人 0）。'
+                'token 有 threads_keyword_search，但 Meta 在審核通過前只搜得到自己的貼文：'
+                f'{KEYWORD_DOC}'
+            )
+            self.say(self.search_note, 'notice')
+            return
+        if not candidates and not other_hits and self.keyword_results:
+            self.probe_empty_search()
+
     def collect_keywords(self):
         if not self.discovery_on:
             self.say('關鍵字留言這輪關閉')
@@ -881,67 +1108,36 @@ class Runner:
             self.say('Gemini 不可用，關鍵字留言改用接住細節的固定句，太空泛的不送', 'notice')
         candidates = []
         seen = set()
+        drop_since = False
+        since_checked = False
         for item in plan:
-            params = C.keyword_search_params(item['keyword'], self.now())
-            params['fields'] = SEARCH_FIELDS
+            params = C.keyword_search_params(item['keyword'], self.now(), since=not drop_since)
             try:
-                found = self.paged('/keyword_search', params, pages=1)
+                found, info = self.search_keyword(params)
             except MissingScope:
-                self.say('token 沒有 threads_keyword_search，這輪不搜尋公開貼文', 'notice')
-                self.discovery_on = False
+                self.note_missing_search_scope()
                 return
-            self.say(f"關鍵字「{item['keyword']}」（{item['label']}）讀到 {len(found)} 則")
-            for post in found:
-                source_id = media_id_of(post)
-                if not source_id or source_id in seen:
-                    continue
-                seen.add(source_id)
-                normalized = {
-                    'username': username_of(post),
-                    'is_reply': as_bool(post.get('is_reply')),
-                    'media_type': post.get('media_type'),
-                    'text': post.get('text') or '',
-                    'timestamp': C.parse_iso(post.get('timestamp')),
-                    'has_replies': post.get('has_replies') is True,
-                }
-                reason = C.discovery_fit_reason(normalized, self.now(), (item['keyword'],))
-                if reason:
-                    self.tally(reason)
-                    continue
-                # Author and daily caps apply after ranking, so a better post
-                # from the same person is not dropped for an earlier weak one.
-                # Same post already handled in a previous run is still skipped.
-                block = C.comment_block_reason(
-                    self.history + self.rows,
-                    day=self.now().date().isoformat(),
-                    author=self.author_key(normalized['username']),
-                    source_id=source_id,
-                    run_count=0,
-                )
-                if block == 'same_post':
-                    self.tally(block)
-                    continue
-                candidates.append({
-                    'source_id': source_id,
-                    'username': normalized['username'],
-                    'text': normalized['text'],
-                    'permalink': post.get('permalink') or '',
-                    'root_url': post.get('permalink') or '',
-                    'has_replies': normalized['has_replies'],
-                    'timestamp': normalized['timestamp'],
-                    'label': item['label'],
-                })
+            self.log_keyword(item, info, note='' if info.get('since') else '未帶 since')
+            if (
+                info['status'] == 200 and info['count'] == 0 and info.get('since')
+                and not drop_since and not since_checked
+            ):
+                since_checked = True
+                loose = C.keyword_search_params(item['keyword'], self.now(), since=False)
+                try:
+                    wider, wider_info = self.search_keyword(loose)
+                except MissingScope:
+                    self.note_missing_search_scope()
+                    return
+                self.log_keyword(item, wider_info, note='未帶 since')
+                if wider_info['status'] == 200 and wider_info['count']:
+                    drop_since = True
+                    found = wider
+            self.absorb_keyword_posts(item, found, seen, candidates)
         candidates.sort(key=lambda cand: (-C.engagement_rank(cand, self.now()), cand['source_id']))
         self.candidate_count = len(candidates)
         self.say(f'關鍵字候選 {len(candidates)} 則')
-        own_hits = self.skip_tallies.get('own_account', 0)
-        other_hits = sum(value for key, value in self.skip_tallies.items() if key != 'own_account')
-        if own_hits and not candidates and not other_hits:
-            self.say(
-                '關鍵字目前只看到自己的貼文。threads_keyword_search 在 Meta 審核通過前'
-                '只會回自己的內容；這輪已改搜近期文字貼文（RECENT、since）',
-                'notice',
-            )
+        self.explain_keyword_scope(candidates)
         prior = []
         for cand in candidates:
             if self.comment_count >= C.COMMENT_RUN_CAP:
@@ -971,7 +1167,7 @@ class Runner:
                 self.tally(kind)
                 self.say(f"留言文案未過，略過 post {cand['source_id']}：{'、'.join(problems)}", 'warning')
                 continue
-            # Theme stays in the run log. It is not written to the public jsonl.
+            # Theme is on the run summary line, not on this comment row.
             self.say(f"留言主題 {cand['label']}")
             self.comment_count += 1
             self.send('comment', cand, text, 'genuine', False)
@@ -1052,6 +1248,47 @@ class Runner:
         else:
             self.say('文案：固定句型（未設定 GEMINI_API_KEY）')
 
+    def write_run_log(self):
+        """One public summary line per live run, including a run that sent nothing."""
+        if self.dry_run:
+            return
+
+        def count(action, kind_type=None):
+            return sum(
+                1 for row in self.rows
+                if row.get('action') == action and (kind_type is None or row.get('type') == kind_type)
+            )
+
+        row = {
+            'ts': self.now().isoformat(timespec='seconds'),
+            'type': 'summary',
+            'action': 'summary',
+            'source_id': None,
+            'text': '',
+            'media_id': None,
+            'permalink': None,
+            'reason': None,
+            'dry_run': False,
+            'run_id': self.run_id,
+            'run_url': self.run_url,
+            'note': self.search_note,
+            'replies': count('posted', 'reply'),
+            'comments': count('posted', 'comment'),
+            'skipped': count('skipped') + count('dry_run_skip'),
+            'candidates': self.candidate_count,
+            'keywords': list(self.keyword_results),
+        }
+        self.rows.append(row)
+        path = self.log_path(row['ts'])
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open('a', encoding='utf-8') as handle:
+            handle.write(json.dumps(row, ensure_ascii=False) + '\n')
+        self.commit_log(path)
+
+    def close_run(self):
+        self.finish_counts()
+        self.write_run_log()
+
     def finish_counts(self):
         def count(action, kind_type=None):
             return sum(1 for row in self.rows if row.get('action') == action and (kind_type is None or row.get('type') == kind_type))
@@ -1078,7 +1315,7 @@ class Runner:
         self.say('模式：只模擬' if self.dry_run or self.preview_only else '模式：正式送出')
         if not self.dry_run and not self.preview_only and not self.quota_allows_send():
             self.failed = True
-            self.finish_counts()
+            self.close_run()
             return 1
         self.load_history()
         try:
@@ -1100,7 +1337,7 @@ class Runner:
             self.say('請 Otto 先看帳號有沒有被限制。要停機就把 THREADS_ENGAGE_ENABLED 改成 false', 'warning')
         except MissingScope as error:
             self.say(f'權限不足（{error.scope}），這輪沒有繼續送出', 'notice')
-        self.finish_counts()
+        self.close_run()
         return 1 if self.failed else 0
 
 

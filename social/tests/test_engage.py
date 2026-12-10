@@ -61,6 +61,8 @@ class FakeThreads:
         self.fail_create_after = None
         self.creates = 0
         self.calls = []
+        self.once = {}
+        self.invalid_token = 0
         self.quota = {
             'quota_usage': 3,
             'config': {'quota_total': 250},
@@ -70,12 +72,19 @@ class FakeThreads:
 
     def __call__(self, method, path, params, token):
         self.calls.append((method, path, dict(params), token))
+        for suffix, error in list(self.once.items()):
+            if path == suffix or path.endswith(suffix):
+                self.once.pop(suffix)
+                raise error
         for suffix, error in self.fail.items():
             if path == suffix or path.endswith(suffix):
                 raise error
         if path == '/me':
             return {'id': self.user_id, 'username': self.username}
         if path == '/debug_token':
+            if self.invalid_token:
+                self.invalid_token -= 1
+                return {'data': {'is_valid': False, 'scopes': []}}
             return {'data': {'is_valid': True, 'scopes': list(self.scopes)}}
         if path.endswith('/threads_publishing_limit'):
             return {'data': [self.quota]}
@@ -336,6 +345,8 @@ class CopyTests(unittest.TestCase):
 
         self.assertIsNone(C.discovery_skip_reason(post(), NOW))
         self.assertEqual(C.discovery_skip_reason(post(media_type='IMAGE'), NOW), 'minor_photo')
+        self.assertIsNone(C.discovery_skip_reason(post(media_type='TEXT_POST'), NOW))
+        self.assertIsNone(C.discovery_skip_reason(post(media_type='text_post'), NOW))
         self.assertEqual(C.discovery_skip_reason(post(text='看看兒子照片，笑得好甜呀'), NOW), 'minor_photo')
         self.assertEqual(C.discovery_skip_reason(post(text='寶寶發燒了要不要看醫生，好擔心'), NOW), 'medical')
         self.assertEqual(C.discovery_skip_reason(post(text='流產之後不知道怎麼面對今天'), NOW), 'grief')
@@ -349,9 +360,23 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(C.discovery_skip_reason(post(timestamp=NOW - timedelta(days=20)), NOW), 'too_old')
         queries = C.discovery_queries(NOW)
         self.assertEqual(C.keyword_order(NOW), tuple(item['keyword'] for item in queries))
+        self.assertEqual(C.THEMES_PER_RUN, 4)
+        self.assertEqual(C.KEYWORDS_PER_THEME, 2)
+        self.assertEqual(
+            [theme['label'] for theme in C.THEMES],
+            ['彌月送禮', '新生兒準備', '推車出門', '寶寶哄睡', '換季保暖', '坐月子', '送禮給朋友的寶寶'],
+        )
+        words = [word for theme in C.THEMES for word in theme['keywords']]
+        self.assertEqual(len(words), len(set(words)))
+        for word in words:
+            self.assertNotIn(' ', word)
+            self.assertLessEqual(len(word), 6)
         self.assertEqual(len(queries), C.THEMES_PER_RUN * C.KEYWORDS_PER_THEME)
         labels = tuple(dict.fromkeys(item['label'] for item in queries))
         self.assertEqual(len(labels), C.THEMES_PER_RUN)
+        self.assertEqual(C.probe_word(['今晚推車終於安靜']), '今晚')
+        self.assertEqual(C.probe_word(['hello', '月子']), '月子')
+        self.assertEqual(C.probe_word(['hello']), '')
         pairs = []
         for hour in (9, 11, 14, 16, 19, 22):
             slot = C.discovery_queries(NOW.replace(hour=hour))
@@ -359,9 +384,15 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(len(set(pairs)), 6)
         self.assertEqual(queries, C.discovery_queries(NOW))
         params = C.keyword_search_params(queries[0]['keyword'], NOW)
+        self.assertEqual(params['q'], queries[0]['keyword'])
         self.assertEqual(params['search_type'], 'RECENT')
-        self.assertEqual(params['media_type'], 'TEXT')
+        self.assertEqual(params['search_mode'], 'KEYWORD')
+        self.assertEqual(params['limit'], '25')
+        self.assertNotIn('media_type', params)
         self.assertEqual(params['since'], str(int((NOW - timedelta(days=C.LOOKBACK_DAYS)).timestamp())))
+        self.assertNotIn('since', C.keyword_search_params(queries[0]['keyword'], NOW, since=False))
+        self.assertEqual(E.api_url('/keyword_search'), 'https://graph.threads.com/v1.0/keyword_search')
+        self.assertEqual(E.api_url('/me'), 'https://graph.threads.net/v1.0/me')
 
     def test_regulated_topic_points_at_the_official_source(self):
         self.assertIn(C.template_text('genuine', '津貼是不是 60 天內要申請', 'a'), C.OFFICIAL_CHECK_LINES)
@@ -410,6 +441,23 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(E.permission_scope(permission_error('threads_keyword_search')), 'threads_keyword_search')
         leaked = 'access_' + 'token=' + TOKEN
         self.assertNotIn(TOKEN, str(E.ApiError('GET', '/me', 400, leaked)))
+        tls = E.ApiError('GET', '/me', 0, 'certificate has expired')
+        server = E.ApiError('GET', '/me', 503, 'upstream certificate has expired')
+        oauth = E.ApiError('GET', '/me', 400, json.dumps({
+            'error': {'message': 'Error validating access token: Session has expired', 'code': 190, 'error_subcode': 463},
+        }))
+        container = E.ApiError('GET', '/me', 400, json.dumps({
+            'error': {'message': 'The container expired', 'code': 100},
+        }))
+        self.assertFalse(tls.auth)
+        self.assertFalse(server.auth)
+        self.assertTrue(oauth.auth)
+        self.assertFalse(container.auth)
+        self.assertTrue(E.retryable(tls))
+        self.assertTrue(E.retryable(server))
+        self.assertTrue(E.retryable(oauth))
+        self.assertFalse(E.retryable(rate_error()))
+        self.assertFalse(E.retryable(container))
 
     def test_mask_follows_the_run_env_not_the_runner(self):
         out = io.StringIO()
@@ -529,6 +577,13 @@ class EngageRunTests(unittest.TestCase):
             self.assertTrue(row['media_id'])
             self.assertTrue(row['permalink'].startswith('https://www.threads.com/@lovehibou/'))
         self.assertTrue(any(row['source_id'] == '19002' and row['action'] == 'skipped' for row in rows))
+        summary = [row for row in rows if row['action'] == 'summary']
+        self.assertEqual(len(summary), 1)
+        self.assertEqual(summary[0]['replies'], 4)
+        self.assertEqual(summary[0]['comments'], 0)
+        self.assertEqual(summary[0]['keywords'], [])
+        self.assertIsNone(summary[0]['note'])
+        self.assertIsNone(summary[0]['reason'])
         # The log is committed to a public repo: no other account names, their links or content labels.
         dumped = json.dumps(rows, ensure_ascii=False) + output
         for name in ('mama_lin', 'spammer', 'gift_parent', 'worry_parent', 'dad_chen'):
@@ -708,7 +763,7 @@ class EngageRunTests(unittest.TestCase):
         posts = [
             self.public_post('31000', 'maya', '夜奶好累眼睛睜不開', '2026-11-22T01:00:00+0000', replies=False),
             self.public_post('31001', 'maya', '哄睡失敗寶寶又醒了', '2026-11-22T18:00:00+0000', replies=True),
-            self.public_post('31002', 'maya', '推車出門風好大呀', '2026-11-23T00:30:00+0000', replies=True),
+            self.public_post('31002', 'maya', '推車出門風好大呀', '2026-11-23T00:30:00+0000', replies=True, media_type='TEXT_POST'),
             self.public_post('31010', 'other', '夜奶好累眼睛睜不開', '2026-11-22T01:00:00+0000', media_type='IMAGE'),
             self.public_post('31011', 'other', '寶寶發燒了要不要看醫生，好擔心', '2026-11-22T01:00:00+0000'),
         ]
@@ -718,9 +773,13 @@ class EngageRunTests(unittest.TestCase):
         self.assertEqual(code, 0, self.stdout.getvalue())
         self.assertEqual(self.posted_targets(api), ['31002', '31001'])
         searches = [params for method, path, params, _token in api.calls if path == '/keyword_search']
-        self.assertEqual(len(searches), len(C.keyword_order(NOW)))
+        with_since = [params for params in searches if params.get('since')]
+        self.assertEqual([params['q'] for params in with_since], list(C.keyword_order(NOW)))
         self.assertEqual(searches[0]['search_type'], 'RECENT')
-        self.assertEqual(searches[0]['media_type'], 'TEXT')
+        self.assertEqual(searches[0]['search_mode'], 'KEYWORD')
+        self.assertNotIn('media_type', searches[0])
+        self.assertTrue(any('since' not in params for params in searches))
+        self.assertNotIn('只搜得到自己的貼文', self.stdout.getvalue())
         self.assertIn('Gemini 不可用', self.stdout.getvalue())
         self.assertIn('關鍵字候選 3 則', self.stdout.getvalue())
         for text in self.posted_texts(api):
@@ -835,6 +894,134 @@ class EngageRunTests(unittest.TestCase):
         self.assertEqual(self.log_rows(), [])
         self.assertNotIn('lin_parent', output)
         self.assertNotIn('chen_parent', output)
+
+    def test_transient_failure_is_retried_and_is_not_a_dead_token(self):
+        api = FakeThreads()
+        api.once['/me'] = E.ApiError('GET', '/me', 0, 'certificate has expired')
+        self.fixture(api)
+        code, _sleeps = self.execute(api)
+        output = self.stdout.getvalue()
+        self.assertEqual(code, 0, output)
+        self.assertGreaterEqual(api.creates, 1)
+        self.assertIn('HTTP 0', output)
+        self.assertIn('重試', output)
+        self.assertNotIn('無效或已過期', output)
+        self.assertNotIn(TOKEN, output)
+        self.assertEqual(sum(1 for _m, path, _p, _t in api.calls if path == '/me'), 2)
+
+    def test_invalid_token_is_retried_once_then_stops(self):
+        body = json.dumps({
+            'error': {
+                'message': 'Error validating access token: Session has expired',
+                'code': 190,
+                'error_subcode': 463,
+            },
+        })
+        api = FakeThreads()
+        api.fail['/me'] = E.ApiError('GET', '/me', 400, body)
+        code, _sleeps = self.execute(api)
+        output = self.stdout.getvalue()
+        self.assertEqual(code, 1)
+        self.assertEqual(api.creates, 0)
+        self.assertIn('HTTP 400', output)
+        self.assertIn('code 190', output)
+        self.assertIn('subcode 463', output)
+        self.assertIn('無效或已過期', output)
+        self.assertNotIn(TOKEN, output)
+        self.assertEqual(sum(1 for _m, path, _p, _t in api.calls if path == '/me'), 2)
+        self.assertEqual(self.log_rows(), [])
+
+    def test_debug_token_invalid_once_does_not_stop_the_run(self):
+        api = FakeThreads()
+        api.invalid_token = 1
+        self.fixture(api)
+        code, _sleeps = self.execute(api)
+        self.assertEqual(code, 0, self.stdout.getvalue())
+        self.assertIn('再確認一次', self.stdout.getvalue())
+        self.assertNotIn(TOKEN, self.stdout.getvalue())
+        self.assertGreaterEqual(api.creates, 1)
+
+    def test_keyword_error_is_logged_and_replies_still_go_out(self):
+        scopes = SCOPES + ['threads_keyword_search']
+        api = FakeThreads(scopes=scopes)
+        self.fixture(api)
+        api.fail['/keyword_search'] = E.ApiError('GET', '/keyword_search', 400, json.dumps({
+            'error': {'message': 'bad query ' + TOKEN, 'code': 100, 'error_subcode': 99},
+        }))
+        code, _sleeps = self.execute(api)
+        output = self.stdout.getvalue()
+        self.assertEqual(code, 0, output)
+        self.assertIn('19001', self.posted_targets(api))
+        self.assertIn('HTTP 400', output)
+        self.assertIn('code 100', output)
+        self.assertNotIn(TOKEN, output)
+        rows = self.log_rows()
+        dumped = json.dumps(rows, ensure_ascii=False)
+        self.assertNotIn(TOKEN, dumped)
+        summary = [row for row in rows if row['action'] == 'summary']
+        self.assertEqual(len(summary), 1)
+        self.assertGreaterEqual(summary[0]['replies'], 1)
+        self.assertTrue(summary[0]['keywords'])
+        self.assertTrue(all(item['status'] == 400 and item['error_code'] == 100 for item in summary[0]['keywords']))
+        self.assertNotIn('今晚推車', dumped)
+        for name in ('mama_lin', 'dad_chen'):
+            self.assertNotIn(name, dumped)
+
+    def test_empty_keyword_search_says_when_only_our_posts_come_back(self):
+        scopes = SCOPES + ['threads_keyword_search']
+        api = FakeThreads(scopes=scopes)
+        api.threads = [{
+            'id': '18001',
+            'text': '今晚推車終於安靜',
+            'timestamp': '2026-11-22T01:00:00+0000',
+            'permalink': 'https://www.threads.com/@lovehibou/post/18001',
+            'username': 'lovehibou',
+            'has_replies': False,
+        }]
+        api.search['今晚'] = [
+            self.public_post('51001', 'lovehibou', '今晚推車終於安靜', '2026-11-22T01:00:00+0000'),
+        ]
+        code, _sleeps = self.execute(api)
+        output = self.stdout.getvalue()
+        self.assertEqual(code, 0, output)
+        self.assertEqual(api.creates, 0)
+        self.assertIn('HTTP 200', output)
+        self.assertIn('只搜得到自己的貼文', output)
+        self.assertIn('developers.facebook.com/docs/threads/keyword-search', output)
+        self.assertNotIn('今晚推車終於安靜', output)
+        rows = self.log_rows()
+        summary = [row for row in rows if row['action'] == 'summary']
+        self.assertEqual(len(summary), 1)
+        dumped = json.dumps(summary, ensure_ascii=False)
+        self.assertIn('只搜得到自己的貼文', summary[0]['note'])
+        self.assertNotIn('今晚推車終於安靜', dumped)
+        self.assertNotIn(TOKEN, dumped)
+        self.assertTrue(any(item['q'] == '今晚' and item['count'] == 1 for item in summary[0]['keywords']))
+        self.assertTrue(any(item['status'] == 200 and item['count'] == 0 for item in summary[0]['keywords']))
+
+    def test_keyword_hits_on_other_people_are_not_called_a_pending_review(self):
+        scopes = SCOPES + ['threads_keyword_search']
+        api = FakeThreads(scopes=scopes)
+        api.threads = [{
+            'id': '18001',
+            'text': '今晚推車終於安靜',
+            'timestamp': '2026-11-22T01:00:00+0000',
+            'permalink': 'https://www.threads.com/@lovehibou/post/18001',
+            'username': 'lovehibou',
+            'has_replies': False,
+        }]
+        keyword = C.keyword_order(NOW)[0]
+        api.search[keyword] = [
+            self.public_post('61001', 'lin_parent', f'{keyword}真的好累，半夜還在哄', '2026-11-23T00:10:00+0000', replies=True),
+        ]
+        code, _sleeps = self.execute(api, '--dry-run')
+        output = self.stdout.getvalue()
+        self.assertEqual(code, 0, output)
+        self.assertEqual(api.creates, 0)
+        self.assertIn('關鍵字候選 1 則', output)
+        self.assertNotIn('只搜得到自己的貼文', output)
+        self.assertNotIn('lin_parent', output)
+        self.assertEqual(self.log_rows(), [])
 
 
 if __name__ == '__main__':
