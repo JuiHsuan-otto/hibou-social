@@ -121,7 +121,7 @@ bash social/refresh_token.sh
 | Variable | `HIBOU_FB_PAGE_ID` | 選用。有填的話，token 對到的粉專 id 必須一樣，否則這次不發 |
 | Variable | `THREADS_ENGAGE_ENABLED` | 互動總開關：`true` 才會真的回覆或留言，其他值一律只模擬 |
 | Variable | `THREADS_ENGAGE_DISCOVERY` | 關鍵字留言：`false` 強制關閉；`true` 就算權限清單讀不到也會試；不設的話，token 有 `threads_keyword_search` 才開 |
-| Secret | `GEMINI_API_KEY` | 選用。有這把金鑰時，一般回覆和關鍵字留言用 Gemini 寫。沒有就用固定句型。也可以改放 `GOOGLE_API_KEY` |
+| Secret | `GEMINI_API_KEY` | 選用。有這把金鑰時，一般回覆和關鍵字留言用 Gemini 寫。沒有金鑰或 Gemini 失敗時：自己貼文底下的回覆改用固定句型；別人貼文的留言整輪不送（照樣搜尋並記錄）。也可以改放 `GOOGLE_API_KEY` |
 | Variable | `HIBOU_ENGAGE_LLM_PROVIDER` | 選用。`gemini`、`template` 或留空（有金鑰就用 Gemini） |
 | Variable | `HIBOU_ENGAGE_GEMINI_MODEL` | 選用。預設 `gemini-2.5-flash` |
 

@@ -771,7 +771,8 @@ class EngageRunTests(unittest.TestCase):
         self.stdout = io.StringIO()
         code, _sleeps = self.execute(api)
         self.assertEqual(code, 0, self.stdout.getvalue())
-        self.assertEqual(self.posted_targets(api), ['31002', '31001'])
+        # No Gemini key: the search still runs and is logged, but nothing is sent to other people's posts.
+        self.assertEqual(self.posted_targets(api), [])
         searches = [params for method, path, params, _token in api.calls if path == '/keyword_search']
         with_since = [params for params in searches if params.get('since')]
         self.assertEqual([params['q'] for params in with_since], list(C.keyword_order(NOW)))
@@ -780,11 +781,12 @@ class EngageRunTests(unittest.TestCase):
         self.assertNotIn('media_type', searches[0])
         self.assertTrue(any('since' not in params for params in searches))
         self.assertNotIn('只搜得到自己的貼文', self.stdout.getvalue())
-        self.assertIn('Gemini 不可用', self.stdout.getvalue())
         self.assertIn('關鍵字候選 3 則', self.stdout.getvalue())
-        for text in self.posted_texts(api):
-            self.assertEqual(C.validate_draft(text), [], text)
-            self.assertFalse(C.generic_comment(text), text)
+        self.assertIn('Gemini 不可用，這輪不在別人的貼文留言（候選 3 則略過）', self.stdout.getvalue())
+        self.assertRegex(self.stdout.getvalue(), r'關鍵字略過：[^\n]*Gemini 不可用 3')
+        summary = [row for row in self.log_rows() if row['action'] == 'summary']
+        self.assertEqual(summary[-1]['comments'], 0)
+        self.assertIn('Gemini 不可用，3 則候選沒有留言', summary[-1]['note'])
 
         folder = self.root / 'social' / 'engagement'
         if folder.is_dir():
@@ -894,6 +896,59 @@ class EngageRunTests(unittest.TestCase):
         self.assertEqual(self.log_rows(), [])
         self.assertNotIn('lin_parent', output)
         self.assertNotIn('chen_parent', output)
+
+    def test_gemini_failing_mid_run_stops_comments_on_other_peoples_posts(self):
+        scopes = SCOPES + ['threads_keyword_search']
+        api = FakeThreads(scopes=scopes)
+        keyword = C.keyword_order(NOW)[0]
+        api.search[keyword] = [
+            self.public_post('51001', 'parent_a', '夜奶好累眼睛睜不開', '2026-11-22T01:00:00+0000', replies=True),
+            self.public_post('51002', 'parent_b', '哄睡失敗寶寶又醒了', '2026-11-22T18:00:00+0000', replies=True),
+            self.public_post('51003', 'parent_c', '推車出門風好大呀', '2026-11-23T00:30:00+0000', replies=True),
+        ]
+        prompts = []
+
+        def flaky(prompt):
+            prompts.append(prompt)
+            if len(prompts) > 1:
+                raise E.LlmError('gemini http 503')
+            line = prompt.split('對方原文：', 1)[-1].split('\n', 1)[0].strip()
+            return f'{line[:8]}也太真實，你們後來怎麼辦？'
+
+        code, _sleeps = self.execute(api, env=dict(ENV, GEMINI_API_KEY=GEMINI), complete=flaky)
+        output = self.stdout.getvalue()
+        self.assertEqual(code, 0, output)
+        self.assertIn('關鍵字候選 3 則', output)
+        # The first comment was written by Gemini. When Gemini fails on the second post the run stops
+        # commenting; the fixed lines are never sent to people who did not write to us.
+        texts = self.posted_texts(api)
+        self.assertEqual(len(texts), 1, output)
+        self.assertIn('也太真實', texts[0])
+        self.assertEqual(len(prompts), 2)
+        self.assertIn('這輪不再到別人的貼文留言', output)
+        self.assertIn('Gemini 不可用，這輪不在別人的貼文留言（候選 2 則略過）', output)
+        summary = [row for row in self.log_rows() if row['action'] == 'summary']
+        self.assertEqual([row['comments'] for row in summary], [1])
+        self.assertIn('Gemini 不可用，2 則候選沒有留言', summary[0]['note'])
+        self.assertNotIn(GEMINI, output)
+
+    def test_without_gemini_replies_keep_their_fixed_lines_and_strangers_get_nothing(self):
+        scopes = SCOPES + ['threads_keyword_search']
+        api = FakeThreads(scopes=scopes)
+        self.fixture(api)
+        keyword = C.keyword_order(NOW)[0]
+        api.search[keyword] = [
+            self.public_post('52001', 'parent_a', '夜奶好累眼睛睜不開', '2026-11-22T01:00:00+0000', replies=True),
+        ]
+        code, _sleeps = self.execute(api)
+        output = self.stdout.getvalue()
+        self.assertEqual(code, 0, output)
+        targets = self.posted_targets(api)
+        self.assertTrue(targets, output)
+        self.assertNotIn('52001', targets)
+        self.assertTrue(all(target[:2] in ('19', '20') for target in targets), targets)
+        self.assertIn('關鍵字候選 1 則', output)
+        self.assertIn('Gemini 不可用，這輪不在別人的貼文留言（候選 1 則略過）', output)
 
     def test_transient_failure_is_retried_and_is_not_a_dead_token(self):
         api = FakeThreads()

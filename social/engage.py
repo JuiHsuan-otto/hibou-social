@@ -13,12 +13,14 @@ is sent, and the dedupe log is not updated.
 Phase A reads replies and mentions from the last 14 days. Phase B (keyword
 comments) runs only when the token includes threads_keyword_search, unless
 THREADS_ENGAGE_DISCOVERY=false. Each run searches four HiBOU themes and comments
-on other people's recent text posts. Gemini writes those when it can; a
-specific fallback is used otherwise, and a generic line is not sent.
+on other people's recent text posts. Only Gemini writes those. Without Gemini,
+or once it fails during a run, the run stops commenting on other people's posts
+(the search still runs and is logged); fixed lines are never sent to strangers.
 
 Copy is checked by engage_copy.validate_draft before any send. Gemini is used
-when GEMINI_API_KEY or GOOGLE_API_KEY is set; otherwise a fixed colloquial
-template is used. Gift-date, price, and complaint replies stay on fixed lines.
+when GEMINI_API_KEY or GOOGLE_API_KEY is set; otherwise replies under our own
+posts use a fixed colloquial template. Gift-date, price, and complaint replies
+stay on fixed lines.
 """
 from __future__ import annotations
 
@@ -664,6 +666,7 @@ class Runner:
         if fixed is not None:
             problems = C.validate_draft(fixed)
             return (fixed, []) if not problems else (None, problems)
+        problems = []
         if self.llm_ready:
             prompt = C.build_prompt(kind, source_text, C.concrete_detail(source_text), context)
             for _ in range(3):
@@ -671,12 +674,18 @@ class Runner:
                     text = unwrap_draft(self.complete(prompt))
                 except LlmError as error:
                     self.llm_ready = False
-                    self.say(f'Gemini 這次無法產生文案（{self.scrub(str(error))}），改用固定句型', 'warning')
+                    after = '這輪不再到別人的貼文留言' if kind == 'comment' else '改用固定句型'
+                    self.say(f'Gemini 這次無法產生文案（{self.scrub(str(error))}），{after}', 'warning')
                     break
                 problems = self._draft_problems(kind, text, prior_texts)
                 if not problems:
                     return text, []
                 prompt += '\n上一則沒通過：' + '、'.join(problems) + '\n請只重寫留言本身。'
+        if kind == 'comment':
+            # Other people's posts only get a comment Gemini wrote for that post. Fixed lines on
+            # strangers' posts read as spam, so without Gemini the run stops commenting there
+            # (Owner authorization 2026-11-23: Gemini 不可用時整輪不留言). Replies keep their fallback.
+            return None, (list(problems) if self.llm_ready and problems else ['no_llm'])
         text = C.template_text(kind, source_text, source_id, subtype, context, prior_texts)
         if not text:
             return None, ['similar']
@@ -983,6 +992,12 @@ class Runner:
             level,
         )
 
+    def stop_comments_without_llm(self, left):
+        self.skip_tallies['no_llm'] = self.skip_tallies.get('no_llm', 0) + left
+        note = f'Gemini 不可用，{left} 則候選沒有留言'
+        self.search_note = f'{self.search_note}；{note}' if self.search_note else note
+        self.say(f'Gemini 不可用，這輪不在別人的貼文留言（候選 {left} 則略過）', 'notice')
+
     def note_missing_search_scope(self):
         self.search_note = 'token 沒有 threads_keyword_search，這輪不搜尋公開貼文'
         self.say(self.search_note, 'notice')
@@ -1105,7 +1120,7 @@ class Runner:
                 labels.append(item['label'])
         self.say('關鍵字主題：' + '、'.join(labels))
         if not self.llm_ready:
-            self.say('Gemini 不可用，關鍵字留言改用接住細節的固定句，太空泛的不送', 'notice')
+            self.say('Gemini 不可用，這輪只搜尋、不在別人的貼文留言（固定句型留在陌生人貼文太像洗版）', 'notice')
         candidates = []
         seen = set()
         drop_since = False
@@ -1138,8 +1153,11 @@ class Runner:
         self.candidate_count = len(candidates)
         self.say(f'關鍵字候選 {len(candidates)} 則')
         self.explain_keyword_scope(candidates)
+        if candidates and not self.llm_ready:
+            self.stop_comments_without_llm(len(candidates))
+            return
         prior = []
-        for cand in candidates:
+        for index, cand in enumerate(candidates):
             if self.comment_count >= C.COMMENT_RUN_CAP:
                 self.say(f'本輪留言已達 {C.COMMENT_RUN_CAP} 則')
                 return
@@ -1162,6 +1180,9 @@ class Runner:
             text, problems = self.compose(
                 'comment', cand['text'], cand['source_id'], None, prior_texts=prior,
             )
+            if text is None and 'no_llm' in problems:
+                self.stop_comments_without_llm(len(candidates) - index)
+                return
             if text is None:
                 kind = 'generic' if 'generic' in problems else 'similar' if 'similar' in problems else 'guardrail'
                 self.tally(kind)
