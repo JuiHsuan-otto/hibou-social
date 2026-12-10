@@ -3373,13 +3373,14 @@
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-12-11T07:05:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "入園用品清單那麼長，要一次買齊嗎？\n入園用品清單一列出來長長一串，其實分成三堆就不慌了。\n每天帶的、留在學校的、定期帶回家洗的。\n家裡有的先拿出來試，順便看孩子自己會不會打開、收回去；缺的再補，不用一次買齊。\n名字照老師要的格式標清楚，電話跟地址不用寫在看得到的地方。\nhttps://www.ihibou.com/articles/kindergarten-school-list?utm_source=threads&utm_medium=organic_social&utm_campaign=threads_list_20261202\n#幼兒園 #開學準備 #育兒日常",
     "media_type": "TEXT",
     "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險導流；清單型短文＋連結（對齊 noon-outing-bag／gauze-washing 高觀看格式），2026-12-02 grok-bot 審過並核准。連結頁已上線（HTTP 200、在 sitemap）。Threads 排 12/11（五）07:05：當天沒有其他 Threads（FB/IG 20:00/20:05 不算），12/08 中午托嬰第一週隔 3 天，角度不同（分三類收納）。",
     "approval_note": "2026-12-09 Claude：開頭改成家長會問的問句（Otto 12/9「好，照做」；Meta 2026-12 Threads 指南＋近 80 篇數據：問句開頭的資訊文瀏覽多很多），其餘文字不變",
     "approved_by": "claude",
-    "approved_at": "2026-12-09T00:26:50+08:00"
+    "approved_at": "2026-12-09T00:26:50+08:00",
+    "run_id": "48670029685"
   },
   {
     "image_url": null,
