@@ -1110,10 +1110,11 @@
     "self_reply": null,
     "pin_after_post": false,
     "source": "threads_drafts_20261130_1220",
-    "status": "approved",
+    "status": "publishing",
     "approval_note": "2026-12-09 Claude：開頭改成家長會問的問句（Otto 12/9「好，照做」；Meta 2026-12 Threads 指南＋近 80 篇數據：問句開頭的資訊文瀏覽多很多），其餘文字不變",
     "approved_by": "claude",
-    "approved_at": "2026-12-09T00:26:50+08:00"
+    "approved_at": "2026-12-09T00:26:50+08:00",
+    "run_id": "48468895806"
   },
   {
     "id": "2026-12-12-evening-carrier-wind",
