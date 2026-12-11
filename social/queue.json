@@ -3131,13 +3131,14 @@
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-12-12T07:05:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "推車灌風，防風罩可以拉到寶寶臉上嗎？\n推車正面灌風的時候，最想把布往上拉一點。先別拉到臉上。\n防風罩擋的是風，嘴巴和鼻子要一直露在外面，布不要貼著臉，大人要看得到寶寶的臉色。\n推車先扣好原來的安全帶，再把罩子固定在外側；揹巾也是先背好，再加在外面。它沒辦法代替安全帶。走到室內，或背上開始熱，就打開或拿下來。\nhttps://www.ihibou.com/articles/parenting-windshield-usage?utm_source=threads&utm_medium=organic_social&utm_campaign=threads_articles_20261130\n#育兒日常 #新手爸媽",
     "media_type": "TEXT",
     "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險文章導流；文案依平台分開改寫。重排錯過的 2026-11-30-threads-parenting-windshield-usage，舊筆不改、不刪，這則用新文案。12/12 07:05：當天只有 20:00 一則（間隔超過 3 小時），未達每日 4 則。UTM 用 threads_articles_20261130。",
     "approval_note": "2026-12-09 Claude：開頭改成家長會問的問句（Otto 12/9「好，照做」；Meta 2026-12 Threads 指南＋近 80 篇數據：問句開頭的資訊文瀏覽多很多），其餘文字不變",
     "approved_by": "claude",
-    "approved_at": "2026-12-09T00:26:50+08:00"
+    "approved_at": "2026-12-09T00:26:50+08:00",
+    "run_id": "48895786394"
   },
   {
     "image_url": null,
