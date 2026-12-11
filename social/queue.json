@@ -3521,13 +3521,14 @@
     "platform": "threads",
     "slot": "noon",
     "publish_at": "2026-12-11T12:00:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "一天熱一天冷，出門的衣服你們都怎麼抓？\n多帶一件在包包裡，還是乾脆層層疊？\n我家常常走到一半又熱又脫，脫完風一吹又要加回來。\n#育兒日常 #新手爸媽",
     "media_type": "TEXT",
     "note": "Otto 於 2026-12-07 08:28 核准原文（未改寫），發進育兒日常社群（topic_tag）。",
     "approval_note": "2026-12-09 Claude：開頭改成家長會問的問句（Otto 12/9「好，照做」；Meta 2026-12 Threads 指南＋近 80 篇數據：問句開頭的資訊文瀏覽多很多），其餘文字不變",
     "approved_by": "claude",
-    "approved_at": "2026-12-09T00:26:50+08:00"
+    "approved_at": "2026-12-09T00:26:50+08:00",
+    "run_id": "48711429962"
   },
   {
     "image_url": null,
