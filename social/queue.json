@@ -3790,13 +3790,14 @@
     "platform": "threads",
     "slot": "noon",
     "publish_at": "2026-12-12T12:00:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "寶寶睡前，你們家有沒有固定的小儀式？\n我們是先關大燈，再小聲唱同一首，有時候再講一個很短的故事。\n你們是唱歌、關燈，還是講故事？\n#育兒日常 #新手媽媽",
     "media_type": "TEXT",
     "note": "社群提問，無連結，對齊 2026-12-09-threads-community-stroller-wind（問句開頭、短文、topic_tag 育兒日常）。2026-12-10 該則約 1.5 天 161 觀看，高於同週帶連結的文章導流。2026-12-11 grok-bot 審過並核准。排 12/12（六）12:00：當天另有 07:05 parenting-windshield-usage、20:00 evening-carrier-wind，間隔 4 小時 55 分與 8 小時。主題是睡前小儀式，跟當天防風罩、12/11 出門穿衣、12/13 返鄉都不相近。當天 Threads 3 則，沒撞 07:30/12:30/18:30/21:30。12:00 由 12:45 那班送出。",
     "approval_note": "2026-12-11 grok-bot 審過這則社群提問（無連結、問句開頭、不寫睡眠建議），並設 approved。",
     "approved_by": "grok-bot",
-    "approved_at": "2026-12-11T10:38:32+08:00"
+    "approved_at": "2026-12-11T10:38:32+08:00",
+    "run_id": "48929379434"
   },
   {
     "image_url": null,
