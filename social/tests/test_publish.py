@@ -186,6 +186,20 @@ class PreflightTests(Base):
 
 
 class PublishTests(Base):
+    def test_go_link_is_attached_without_expanding_it(self):
+        dest = ('https://www.ihibou.com/articles/parenting-bib-guide'
+                '?utm_source=threads&utm_medium=organic_social&utm_campaign=article_parenting_bib_guide')
+        SL.save_map({'th1030': dest}, SL.map_path(self.root))
+        go = 'https://www.ihibou.com/go/th1030'
+        self.write_queue([self.entry(media_type='TEXT', image_url=None, image_sha256=None, link=go,
+                                     text='圍兜怎麼挑？\n' + go)])
+        api = FakeThreads()
+        self.assertEqual(self.run_publish(api), 0)
+        create = api.posts[0][2]
+        self.assertEqual(create['link_attachment'], go)
+        self.assertNotIn('utm_', create['link_attachment'])
+        self.assertEqual(create['text'], '圍兜怎麼挑？\n' + go)
+
     def test_publishes_due_entry_and_records_it(self):
         api = FakeThreads()
         self.assertEqual(self.run_publish(api), 0)
@@ -253,11 +267,15 @@ class PublishTests(Base):
         self.assertEqual(self.queue()[0]['status'], 'skipped')
 
     def article(self, **changes):
+        dest = ('https://www.ihibou.com/articles/baby-winter-sleep-warmth'
+                '?utm_source=threads&utm_medium=organic_social&utm_campaign=article_baby_winter_sleep_warmth')
+        SL.save_map({'th1030': dest}, SL.map_path(self.root))
+        go = 'https://www.ihibou.com/go/th1030'
         entry = self.entry(
             id='2026-10-30-threads-warmth', slot='evening', publish_at='2026-10-30T18:05:00+08:00',
             media_type='TEXT', image_url=None, image_sha256=None,
-            text='冷氣團來了，先摸後頸再決定要不要加一件。\nhttps://www.ihibou.com/articles/baby-winter-sleep-warmth',
-            link='https://www.ihibou.com/articles/baby-winter-sleep-warmth',
+            text='冷氣團來了，先摸後頸再決定要不要加一件。\n' + go,
+            link=go,
             source='article:/articles/baby-winter-sleep-warmth',
         )
         entry.update(changes)
@@ -347,7 +365,10 @@ class PublishTests(Base):
         self.assertEqual(len(api.posts), 2)
 
     def test_self_reply_goes_under_the_new_post(self):
-        self.write_queue([self.entry(self_reply={'text': '延伸看：https://www.ihibou.com/articles/parenting-bib-guide'})])
+        dest = ('https://www.ihibou.com/articles/parenting-bib-guide'
+                '?utm_source=threads&utm_medium=organic_social&utm_campaign=article_parenting_bib_guide')
+        SL.save_map({'th1030': dest}, SL.map_path(self.root))
+        self.write_queue([self.entry(self_reply={'text': '延伸看：https://www.ihibou.com/go/th1030'})])
         api = FakeThreads()
         self.assertEqual(self.run_publish(api), 0)
         reply_create = api.posts[2]
@@ -357,7 +378,10 @@ class PublishTests(Base):
         self.assertEqual([r['action'] for r in self.receipts()], ['post', 'self_reply'])
 
     def test_failed_self_reply_keeps_main_post_published(self):
-        self.write_queue([self.entry(self_reply={'text': '延伸看：https://www.ihibou.com/articles/parenting-bib-guide'})])
+        dest = ('https://www.ihibou.com/articles/parenting-bib-guide'
+                '?utm_source=threads&utm_medium=organic_social&utm_campaign=article_parenting_bib_guide')
+        SL.save_map({'th1030': dest}, SL.map_path(self.root))
+        self.write_queue([self.entry(self_reply={'text': '延伸看：https://www.ihibou.com/go/th1030'})])
         api = FakeThreads(statuses=[{'status': 'FINISHED'}, {'status': 'ERROR', 'error_message': 'x'}])
         self.assertEqual(self.run_publish(api), 0)
         self.assertEqual(self.queue()[0]['status'], 'published')
@@ -497,7 +521,12 @@ class ValidateTests(Base):
 
     def test_links_only_to_ihibou(self):
         self.assertTrue(self.problems(text='看這裡 https://shopee.tw/x'))
-        self.assertEqual(self.problems(text='看這裡 https://www.ihibou.com/products/hibou-custom#name-tag'), [])
+        plain = self.problems(text='看這裡 https://www.ihibou.com/products/hibou-custom#name-tag')
+        self.assertTrue(any('plain ihibou.com link' in p for p in plain), plain)
+        dest = ('https://www.ihibou.com/products/hibou-custom'
+                '?utm_source=threads&utm_medium=organic_social&utm_campaign=threads_winter_20261221')
+        SL.save_map({'th1030': dest}, SL.map_path(self.root))
+        self.assertEqual(self.problems(text='看這裡 https://www.ihibou.com/go/th1030'), [])
 
     def test_at_most_five_links(self):
         links = ' '.join(f'https://www.ihibou.com/p{i}' for i in range(6))
@@ -527,9 +556,28 @@ class ValidateTests(Base):
         self.assertTrue(any('only be used with media_type TEXT' in p for p in self.problems(link='https://www.ihibou.com/')))
         self.assertEqual(self.problems(media_type='TEXT', image_url=None, image_sha256=None, link='https://www.ihibou.com/'), [])
 
+    def test_go_link_must_point_at_an_article_in_the_map(self):
+        fields = dict(media_type='TEXT', image_url=None, image_sha256=None)
+        missing = self.problems(**fields, link='https://www.ihibou.com/go/th1030')
+        self.assertTrue(any('shortlinks.json' in p for p in missing), missing)
+        product = ('https://www.ihibou.com/products/hibou-custom'
+                   '?utm_source=threads&utm_medium=organic_social&utm_campaign=threads_winter_20261221')
+        SL.save_map({'th1030': product}, SL.map_path(self.root))
+        refused = self.problems(**fields, link='https://www.ihibou.com/go/th1030')
+        self.assertTrue(any('/articles/' in p for p in refused), refused)
+        article = ('https://www.ihibou.com/articles/parenting-bib-guide'
+                   '?utm_source=threads&utm_medium=organic_social&utm_campaign=article_parenting_bib_guide')
+        SL.save_map({'th1030': article}, SL.map_path(self.root))
+        self.assertEqual(self.problems(**fields, link='https://www.ihibou.com/go/th1030'), [])
+
     def test_self_reply_link_must_be_on_playbook_list(self):
         self.assertTrue(self.problems(self_reply={'text': '延伸看：https://www.ihibou.com/checkout.html'}))
-        self.assertEqual(self.problems(self_reply={'text': '延伸看：https://www.ihibou.com/parenting-notes?utm_source=threads'}), [])
+        plain = self.problems(self_reply={'text': '延伸看：https://www.ihibou.com/parenting-notes?utm_source=threads'})
+        self.assertTrue(any('plain ihibou.com link' in p for p in plain), plain)
+        dest = ('https://www.ihibou.com/parenting-notes'
+                '?utm_source=threads&utm_medium=organic_social&utm_campaign=article_parenting_notes')
+        SL.save_map({'th1030': dest}, SL.map_path(self.root))
+        self.assertEqual(self.problems(self_reply={'text': '延伸看：https://www.ihibou.com/go/th1030'}), [])
 
     def test_test_posts_need_otto(self):
         self.assertTrue(self.problems(slot='test'))
@@ -578,8 +626,8 @@ class ValidateTests(Base):
         for code, url in links.items():
             text = '延伸看：https://www.ihibou.com/go/' + code
             self.assertEqual(self.problems(self_reply={'text': text}), [], url)
-            # The same link written out in full is a long link (Otto 2026-12-12).
-            self.assertTrue(any('long link' in p for p in self.problems(self_reply={'text': '延伸看：' + url})), url)
+            # The same link written out in full is a plain ihibou.com URL (Otto 2026-12-12).
+            self.assertTrue(any('plain ihibou.com link' in p for p in self.problems(self_reply={'text': '延伸看：' + url})), url)
 
     def test_short_link_code_must_be_in_the_map(self):
         problems = self.problems(text='延伸看：https://www.ihibou.com/go/th0101')

@@ -49,10 +49,10 @@
 | `image_url`、`image_sha256` | Threads 圖片放在本 repo 的 `social/images/`，網址和檔案指紋要對得上。Instagram 單圖改用官網上的 JPEG 或 PNG，不填指紋 |
 | `image_urls` | Instagram 輪播，2 到 10 張官網上的 JPEG 或 PNG |
 | `video_url` | 影片網址。必須是本 repo `main` 上 `social/videos/` 的 raw 連結，且以 `.mp4` 結尾。跟圖片一樣指到 `main`，所以分支合併前 Threads 抓不到檔。不填 sha256 |
-| `link` | Threads 文字貼文的連結預覽，或 Facebook 要打開的文章網址。Facebook 只能填 `https://www.ihibou.com/articles/` 或 `/journals/`，而且不能帶網址參數 |
+| `link` | Threads 文字貼文的連結預覽，或 Facebook 要打開的文章。可以是不帶參數的 `https://www.ihibou.com/articles/` 或 `/journals/`，也可以是 `https://www.ihibou.com/go/代碼`（代碼要在 shortlinks.json，轉去的頁面是文章或生活誌）。Instagram 不要填 |
 | `bio_link` | 只給 Instagram。發文前要手動放進簡介的文章網址，程式不會把它寫進說明 |
 | `topic_tag` | Threads 主題，例如「育兒日常」「帶娃出門崩潰日記」。Facebook 與 Instagram 不要填 |
-| `self_reply` | 發完後自己回覆的導流文字，例如 `{"text": "延伸看：https://www.ihibou.com/..."}`；不需要就填 `null` |
+| `self_reply` | 發完後自己回覆的導流文字，例如 `{"text": "延伸看：https://www.ihibou.com/go/th1227"}`；不需要就填 `null` |
 | `pin_after_post` | 要釘選就填 `true`。API 不能釘選，發完會標 `needs_pin`，要人工去釘 |
 | `approved_by`、`approved_at` | 誰在什麼時候核准。`approved_at` 用 `approve.py` 依核准當下的時間寫入，不手填（見下方） |
 | `approval_note` | 核准紀錄的補充說明，例如事後發現核准時間是預填的。只是紀錄，不影響發文 |
@@ -68,11 +68,12 @@
 - 沒改到 `approved_at` 的舊紀錄不會被檢查。
 
 **貼文裡的官網連結一律用短網址（2026-12-12 起）：**
-- 文字和 `self_reply` 裡帶 UTM 的官網網址，改寫成 `https://www.ihibou.com/go/代碼`，例如 `https://www.ihibou.com/go/th1227`。點了會轉到原本帶 UTM 的完整網址，GA4 看到的來源一樣。
+- 文字和 `self_reply` 裡的官網網址一律寫成 `https://www.ihibou.com/go/代碼`，有沒有 UTM 都一樣，例如 `https://www.ihibou.com/go/th1227`。點了會轉到帶 UTM 的完整網址，GA4 看到的來源一樣。
+- Facebook 的 `link` 和 Threads 的連結預覽用同一個 /go 代碼。Instagram 的 `bio_link` 仍是文章網址，要手動放進簡介，不會寫進說明。
 - 對照表在 `social/shortlinks.json`。官網在點擊當下讀 GitHub `main` 上的這個檔，所以新代碼合併後就能用，不用重新部署官網。
-- `article_queue.py`、`import_schedule.py` 寫入佇列時會自動換成短網址。手動加的貼文跑 `python3 social/shortlinks.py social/queue.json`。
+- `article_queue.py`、`import_schedule.py` 寫入時會把文字、`self_reply` 和 `link` 換成短網址。手動加的貼文跑 `python3 social/shortlinks.py social/queue.json`。
 - 代碼是平台加日期：Threads `th`、Facebook `fb`、Instagram `ig`，同一天第二個連結加 `b`。粉專資訊卡用 `ic01`、`ic02`。
-- `validate.py` 擋兩種情況：還留著可以縮短的長網址，以及短網址代碼不在對照表裡。
+- `validate.py` 和 `python3 social/shortlinks.py social/queue.json --check` 會擋兩種情況：草稿或已核准的文字／`self_reply` 還留著 `https://www.ihibou.com/...` 明文網址（有沒有參數都算），以及短網址代碼不在對照表裡。
 
 ## 四、為什麼不會重發
 

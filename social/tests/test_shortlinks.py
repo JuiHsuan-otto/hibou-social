@@ -76,6 +76,34 @@ class ShortenTests(unittest.TestCase):
         e = entry(text='https://www.ihibou.com/checkout.html?utm_source=threads')
         self.assertEqual(SL.shorten_entry(e, {}), [])
 
+    def test_bare_article_url_gets_its_own_code_and_the_link_field_shares_it(self):
+        winter = PAGE + '?utm_source=threads&utm_medium=organic_social&utm_campaign=threads_winter_20261221'
+        links = {'th1223': winter}
+        e = entry(text='圍兜怎麼挑？\n' + PAGE, link=PAGE)
+        self.assertEqual(SL.shorten_entry(e, links), ['th1227', 'th1227'])
+        self.assertEqual(e['text'], '圍兜怎麼挑？\nhttps://www.ihibou.com/go/th1227')
+        self.assertEqual(e['link'], 'https://www.ihibou.com/go/th1227')
+        self.assertEqual(links['th1223'], winter)
+        self.assertEqual(
+            links['th1227'],
+            PAGE + '?utm_source=threads&utm_medium=organic_social&utm_campaign=article_parenting_bib_guide',
+        )
+
+    def test_link_keeps_the_code_already_written_in_the_post(self):
+        reminder = PAGE + '?utm_source=threads&utm_medium=organic_social&utm_campaign=article_parenting_bib_guide_reminder'
+        generic = PAGE + '?utm_source=threads&utm_medium=organic_social&utm_campaign=article_parenting_bib_guide'
+        links = {'th1227': generic, 'th1227b': reminder}
+        e = entry(text='看\nhttps://www.ihibou.com/go/th1227b', link=PAGE)
+        self.assertEqual(SL.shorten_entry(e, links), ['th1227b'])
+        self.assertEqual(e['link'], 'https://www.ihibou.com/go/th1227b')
+        self.assertEqual(set(links), {'th1227', 'th1227b'})
+
+    def test_bio_link_is_not_shortened(self):
+        e = entry(platform='instagram', text='想看完整的，連結放在簡介。', link=None, bio_link=PAGE)
+        self.assertEqual(SL.shorten_entry(e, {}), [])
+        self.assertEqual(e['bio_link'], PAGE)
+        self.assertNotIn('http', e['text'])
+
 
 class ValidateTests(unittest.TestCase):
     def setUp(self):
@@ -90,7 +118,8 @@ class ValidateTests(unittest.TestCase):
         self.assertTrue(SL.text_problems('text', PAGE + UTM, {}))
         self.assertTrue(SL.text_problems('text', 'https://www.ihibou.com/go/th0101', {}))
         self.assertEqual(SL.text_problems('text', 'https://www.ihibou.com/go/th0101', {'th0101': PAGE + UTM}), [])
-        self.assertEqual(SL.text_problems('text', 'https://www.ihibou.com/go/ig-latest', {}), [])
+        self.assertTrue(SL.text_problems('text', 'https://www.ihibou.com/go/ig-latest', {}))
+        self.assertTrue(SL.text_problems('text', PAGE, {}))
 
     def test_bad_map_fails_the_queue(self):
         SL.save_map({'th0101': 'https://evil.example/'}, SL.map_path(self.root))
@@ -130,8 +159,7 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(SL.map_problems(links), [])
         self.assertIn('ic02', links)
         queue = json.loads((SL.REPO_ROOT / 'social' / 'queue.json').read_text(encoding='utf-8'))
-        left = [(e.get('id'), u) for e in queue for u in SL.pending_long_urls(e)
-                if SL.destination_problem(u) is None]
+        left = [(e.get('id'), u) for e in queue for u in SL.pending_plain_urls(e)]
         self.assertEqual(left, [])
 
 

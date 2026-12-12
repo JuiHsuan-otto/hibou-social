@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import article_queue as A  # noqa: E402
 import meta_publish as M  # noqa: E402
 import publish as P  # noqa: E402
+import shortlinks as SL  # noqa: E402
 import validate as V  # noqa: E402
 
 TAIPEI = timezone(timedelta(hours=8))
@@ -224,6 +225,28 @@ class PublishMetaTests(QueueCase):
         self.assertEqual(len(posted), 1)
         self.assertEqual(posted[0][2]['link'], ARTICLE)
         self.assertIn('喜福官網', posted[0][2]['message'])
+
+    def test_facebook_go_link_is_accepted_and_sent_unchanged(self):
+        dest = (ARTICLE + '?utm_source=facebook&utm_medium=organic_social'
+                '&utm_campaign=article_parenting_outing_bag_checklist')
+        go = 'https://www.ihibou.com/go/fb1124'
+        self.assertEqual(V.validate_entry(facebook_entry(link=go), self.root, {'fb1124': dest}), [])
+        unknown = V.validate_entry(facebook_entry(link=go), self.root, {})
+        self.assertTrue(any('facebook link' in problem for problem in unknown), unknown)
+        product = ('https://www.ihibou.com/products/hibou-bib'
+                   '?utm_source=facebook&utm_medium=organic_social&utm_campaign=article_hibou_bib')
+        refused = V.validate_entry(facebook_entry(link=go), self.root, {'fb1124': product})
+        self.assertTrue(any('facebook link' in problem for problem in refused), refused)
+        SL.save_map({'fb1124': dest}, SL.map_path(self.root))
+        graph = FakeGraph()
+        when = datetime(2026, 11, 24, 18, 45, tzinfo=TAIPEI)
+        code = self.publish_queue(FakeThreads(), graph, when, [facebook_entry(link=go)], env={
+            'FB_PUBLISH_ENABLED': 'true', 'HIBOU_FB_PAGE_TOKEN': PAGE_TOKEN, 'HIBOU_FB_PAGE_ID': PAGE_ID,
+        })
+        self.assertEqual(code, 0)
+        posted = [call for call in graph.posts if call[1].endswith('/feed')]
+        self.assertEqual(len(posted), 1)
+        self.assertEqual(posted[0][2]['link'], go)
         entry = self.queue()[0]
         self.assertEqual(entry['status'], 'published')
         self.assertEqual(entry['published_id'], f'{PAGE_ID}_55')
@@ -474,7 +497,9 @@ class ArticleQueueTests(unittest.TestCase):
         self.assertEqual(entries[2]['bio_link'], ARTICLE)
         self.assertEqual(entries[2]['image_url'], IMAGE)
         problems = V.validate_queue(entries, REPO)
-        self.assertEqual(problems, [], problems)
+        plain = [item for item in problems if 'plain ihibou.com link' in item[1]]
+        self.assertEqual([item for item in problems if item not in plain], [], problems)
+        self.assertEqual([item[0] for item in plain], ['2026-11-25-threads-parenting-outing-bag-checklist'])
         self.assertTrue(any('三則草稿' in line for line in messages))
 
     def test_articles_skip_tuesday_thursday_and_busy_dates(self):
@@ -505,7 +530,13 @@ class ArticleQueueTests(unittest.TestCase):
         carousel = next(entry for entry in entries if entry['id'].endswith('instagram-gift-timing'))
         self.assertEqual(carousel['media_type'], 'CAROUSEL')
         self.assertEqual(len(carousel['image_urls']), 2)
-        self.assertEqual(V.validate_queue(entries, REPO), [])
+        problems = V.validate_queue(entries, REPO)
+        plain = [item for item in problems if 'plain ihibou.com link' in item[1]]
+        self.assertEqual([item for item in problems if item not in plain], [], problems)
+        self.assertEqual(sorted(item[0] for item in plain), [
+            '2026-11-25-threads-parenting-outing-bag-checklist',
+            '2026-11-27-threads-gift-timing',
+        ])
 
     def test_japan_claim_in_the_title_is_not_queued(self):
         now = datetime(2026, 11, 23, 16, 0, tzinfo=TAIPEI)

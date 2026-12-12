@@ -11,6 +11,13 @@ click time, so a code added here works as soon as it is merged.
     python3 social/shortlinks.py social/queue.json            # shorten draft/approved posts
     python3 social/shortlinks.py social/queue.json --check    # exit 1 if any are left
 
+A bare /articles/ or /journals/ URL (no query) is shortened to a /go code whose
+destination is that page plus utm_source, utm_medium=organic_social and
+utm_campaign=article_<slug with underscores>. The same code is written into
+the Threads or Facebook link field. bio_link is not touched. validate.py and
+--check reject any plain ihibou.com URL, with or without a query, in draft or
+approved text and self_reply.
+
 Only the standard library is used (Mac Python 3.9 and the GitHub runner).
 """
 from __future__ import annotations
@@ -29,6 +36,7 @@ SHORT_PREFIX = f'https://{SITE_HOST}/go/'
 # Keep in step with CODE_RE / PATH_RE / UTM rules in hibou-website social-shortlinks.js.
 CODE_RE = re.compile(r'^(?:ic|th|fb|ig)\d{2,4}[a-z]?$')
 PATH_RE = re.compile(r'^/(?:(?:articles|guides|products|journals|collections)/)?[a-z0-9][a-z0-9-]{1,80}$')
+ARTICLE_BARE_RE = re.compile(r'^/(?:articles|journals)/[a-z0-9][a-z0-9-]{1,80}$')
 UTM_KEYS = ('utm_source', 'utm_medium', 'utm_campaign', 'utm_content')
 VALUE_RE = re.compile(r'^[a-z0-9][a-z0-9_-]{0,63}$')
 SOURCES = ('facebook', 'instagram', 'threads', 'youtube')
@@ -113,6 +121,44 @@ def long_urls(text):
     return found
 
 
+def plain_site_urls(text):
+    """Every ihibou.com URL in text that is not https://www.ihibou.com/go/<code>."""
+    found = []
+    for raw in URL_RE.findall(text or ''):
+        url = _clean(raw)
+        parts = urllib.parse.urlsplit(url)
+        if parts.netloc != SITE_HOST or parts.scheme not in ('http', 'https'):
+            continue
+        if SHORT_RE.fullmatch(url):
+            continue
+        found.append(url)
+    return found
+
+
+def bare_article_destination(url, entry):
+    """Full UTM URL for a bare /articles/ or /journals/ link, or None.
+
+    utm_campaign is article_<slug with underscores>, matching the article posts
+    already in shortlinks.json. A URL that already has a query is left alone.
+    """
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != 'https' or parts.netloc != SITE_HOST or parts.query or parts.fragment:
+        return None
+    if parts.username or parts.password:
+        return None
+    path = parts.path.rstrip('/')
+    if not ARTICLE_BARE_RE.match(path):
+        return None
+    slug = path.rsplit('/', 1)[-1].replace('-', '_')
+    source = {'facebook': 'facebook', 'instagram': 'instagram'}.get(_platform(entry), 'threads')
+    query = urllib.parse.urlencode((
+        ('utm_source', source),
+        ('utm_medium', 'organic_social'),
+        ('utm_campaign', 'article_' + slug),
+    ))
+    return f'https://{SITE_HOST}{path}?{query}'
+
+
 def short_codes(text):
     return SHORT_RE.findall(text or '')
 
@@ -138,21 +184,72 @@ def new_code(entry, links):
     raise ValueError(f'no free short code for {entry.get("id")}')
 
 
+def _code_for(entry, dest, links, texts=()):
+    """Code for this destination. texts, when given, prefer a /go code already in this post."""
+    path = urllib.parse.urlsplit(dest).path.rstrip('/')
+    for text in texts:
+        for code in short_codes(text):
+            current = links.get(code)
+            if current and urllib.parse.urlsplit(current).path.rstrip('/') == path:
+                return code
+    code = next((c for c, url in links.items() if url == dest), None)
+    if code is None:
+        code = new_code(entry, links)
+        links[code] = dest
+    return code
+
+
+def _entry_texts(entry):
+    texts = [entry.get('text') if isinstance(entry.get('text'), str) else '']
+    reply = entry.get('self_reply')
+    if isinstance(reply, dict) and isinstance(reply.get('text'), str):
+        texts.append(reply['text'])
+    return texts
+
+
 def _shorten_text(text, entry, links, used):
+    """Replace shorten-able site URLs. Longer URLs first, so a bare path is not cut out of a query URL."""
+    pairs = []
+    seen = set()
     for url in long_urls(text):
-        if destination_problem(url):
-            continue  # validate.py reports it; leave the text alone
-        code = next((c for c, u in links.items() if u == url), None)
-        if code is None:
-            code = new_code(entry, links)
-            links[code] = url
-        text = text.replace(url, SHORT_PREFIX + code)
+        if destination_problem(url) or url in seen:
+            continue  # validate.py reports a destination the website would refuse
+        pairs.append((url, url))
+        seen.add(url)
+    for url in plain_site_urls(text):
+        if url in seen:
+            continue
+        dest = bare_article_destination(url, entry)
+        if not dest or destination_problem(dest):
+            continue
+        pairs.append((url, dest))
+        seen.add(url)
+    for shown, dest in sorted(pairs, key=lambda item: len(item[0]), reverse=True):
+        code = _code_for(entry, dest, links)
+        text = text.replace(shown, SHORT_PREFIX + code)
         used.append(code)
     return text
 
 
+def _shorten_link(link, entry, links):
+    """Return (link, codes). Instagram bio_link is never passed here."""
+    if not isinstance(link, str) or SHORT_RE.fullmatch(link):
+        return link, []
+    if destination_problem(link) is None:
+        dest = link
+    else:
+        dest = bare_article_destination(link, entry)
+        if not dest or destination_problem(dest):
+            return link, []
+    code = _code_for(entry, dest, links, _entry_texts(entry))
+    return SHORT_PREFIX + code, [code]
+
+
 def shorten_entry(entry, links):
-    """Replace long site URLs in a pending entry's text and self_reply. Returns the codes used."""
+    """Replace site URLs in a pending entry's text, self_reply and link. Returns the codes used.
+
+    bio_link is left as the plain article URL. It is typed into the Instagram bio by hand.
+    """
     if not isinstance(entry, dict) or entry.get('status') not in PENDING:
         return []
     used = []
@@ -161,6 +258,11 @@ def shorten_entry(entry, links):
     reply = entry.get('self_reply')
     if isinstance(reply, dict) and isinstance(reply.get('text'), str):
         reply['text'] = _shorten_text(reply['text'], entry, links, used)
+    if _platform(entry) != 'instagram':
+        link, codes = _shorten_link(entry.get('link'), entry, links)
+        if link != entry.get('link'):
+            entry['link'] = link
+            used.extend(codes)
     return used
 
 
@@ -197,22 +299,22 @@ def save_with_short_links(queue_path, queue, new_entries, root, validate):
     return []
 
 
-def pending_long_urls(entry):
+def pending_plain_urls(entry):
+    """Plain ihibou.com URLs in a draft or approved post's text or self_reply."""
     if not isinstance(entry, dict) or entry.get('status') not in PENDING:
         return []
     texts = [entry.get('text')]
     reply = entry.get('self_reply')
     if isinstance(reply, dict):
         texts.append(reply.get('text'))
-    return [u for t in texts for u in long_urls(t)]
+    return [u for t in texts for u in plain_site_urls(t)]
 
 
 def text_problems(label, text, links):
-    """Problems for site links in post text: long links and unknown short codes."""
+    """Problems for site links in post text: plain ihibou.com URLs and unknown short codes."""
     problems = []
-    for url in long_urls(text):
-        if destination_problem(url) is None:  # anything the shortener can take must be short
-            problems.append(f'{label} has a long link; run python3 social/shortlinks.py social/queue.json: {url}')
+    for url in plain_site_urls(text):
+        problems.append(f'{label} has a plain ihibou.com link; run python3 social/shortlinks.py social/queue.json: {url}')
     for code in short_codes(text):
         if code not in links:
             problems.append(f'{label} short link {SHORT_PREFIX}{code} is not in social/shortlinks.json')
@@ -226,9 +328,9 @@ def main(argv):
     queue = json.loads(queue_path.read_text(encoding='utf-8'))
     root = queue_path.resolve().parent.parent
     if check:
-        left = [(e.get('id'), u) for e in queue for u in pending_long_urls(e)]
+        left = [(e.get('id'), u) for e in queue for u in pending_plain_urls(e)]
         for entry_id, url in left:
-            print(f'{entry_id}: long link left in text: {url}')
+            print(f'{entry_id}: plain ihibou.com link left in text: {url}')
         return 1 if left else 0
     done = shorten_queue(queue, root)
     for entry_id, used in done:

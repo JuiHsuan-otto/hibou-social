@@ -330,7 +330,10 @@ def plan(urls, queue, now, fetch, root=None, busy=()):
             day = first_open_day(queue + entries, now, reserved)
             built = make_entries(article, day)
             problems = V.validate_queue(queue + entries + built, root or REPO_ROOT)
-            fresh = [item for item in problems if item[0] in {entry['id'] for entry in built}]
+            # The Threads draft still shows the article URL. --write runs shortlinks.py,
+            # which turns that bare /articles/ or /journals/ URL into a /go code.
+            ids = {entry['id'] for entry in built}
+            fresh = [item for item in problems if item[0] in ids and 'plain ihibou.com link' not in item[1]]
             if fresh:
                 detail = '；'.join(f'{entry_id}: {problem}' for entry_id, problem in fresh[:6])
                 raise ArticleError(f'文案沒過檢查：{detail}')
