@@ -18,6 +18,9 @@ import urllib.parse
 from datetime import datetime, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import shortlinks as SL  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RAW_BASE = 'https://raw.githubusercontent.com/JuiHsuan-otto/hibou-social/main/'
 IMAGE_PREFIX = RAW_BASE + 'social/images/'
@@ -427,8 +430,11 @@ def check_image(entry, root, problems):
         problems.append(f'image aspect ratio {width}x{height} exceeds {IMAGE_MAX_RATIO}:1')
 
 
-def validate_entry(entry, root=REPO_ROOT):
-    """Return a list of problems for one entry (empty when it is fine)."""
+def validate_entry(entry, root=REPO_ROOT, links=None):
+    """Return a list of problems for one entry (empty when it is fine).
+
+    links is the short-link map (social/shortlinks.json under root when None).
+    """
     problems = []
     if not isinstance(entry, dict):
         return ['entry is not an object']
@@ -444,6 +450,12 @@ def validate_entry(entry, root=REPO_ROOT):
         problems.append(f'platform {raw_platform!r} is not one of {", ".join(PLATFORMS)}')
     if status == 'posted_by_chrome' or status not in CONTENT_CHECKED:
         return problems
+    # Site links in post text are short links on our own domain (Otto 2026-12-12).
+    if links is None:
+        links = SL.load_map(SL.map_path(root))
+    problems += SL.text_problems('text', entry.get('text'), links)
+    if isinstance(entry.get('self_reply'), dict):
+        problems += SL.text_problems('self_reply.text', entry['self_reply'].get('text'), links)
     platform = entry_platform(entry)
     if platform in ('facebook', 'instagram'):
         return problems + meta_entry_problems(entry)
@@ -492,7 +504,7 @@ def validate_entry(entry, root=REPO_ROOT):
         else:
             urls = check_text('self_reply.text', reply.get('text'), problems) or []
             for url in urls:
-                path = urllib.parse.urlsplit(url).path.rstrip('/') or '/'
+                path = urllib.parse.urlsplit(SL.expand(url, links)).path.rstrip('/') or '/'
                 if path not in SELF_REPLY_PATHS:
                     problems.append(f'self_reply link is not on the TREND_PLAYBOOK link list: {url}')
 
@@ -510,13 +522,18 @@ def validate_queue(queue, root=REPO_ROOT):
     if not isinstance(queue, list):
         return [('(queue)', 'queue.json must be a JSON array')]
     problems = []
+    try:
+        links = SL.load_map(SL.map_path(root))
+    except (OSError, ValueError) as e:
+        return [('social/shortlinks.json', f'cannot read: {e}')]
+    problems += [('social/shortlinks.json', p) for p in SL.map_problems(links)]
     seen = set()
     for entry in queue:
         entry_id = entry.get('id') if isinstance(entry, dict) else None
         if entry_id in seen:
             problems.append((entry_id, 'duplicate id'))
         seen.add(entry_id)
-        problems += [(entry_id or '(no id)', p) for p in validate_entry(entry, root)]
+        problems += [(entry_id or '(no id)', p) for p in validate_entry(entry, root, links)]
     return problems
 
 

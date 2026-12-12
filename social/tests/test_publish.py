@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import publish as P  # noqa: E402
+import shortlinks as SL  # noqa: E402
 import validate as V  # noqa: E402
 
 TAIPEI = timezone(timedelta(hours=8))
@@ -369,8 +370,10 @@ class PublishTests(Base):
 
     def test_publishes_video_container_then_self_reply(self):
         url = V.VIDEO_PREFIX + '2026/owl_shorts/ep03_s1.mp4'
-        reply = ('延伸看：https://www.ihibou.com/guides/baby-gift-budget-timing'
-                 '?utm_source=threads&utm_medium=organic_social&utm_campaign=owl_shorts_202611')
+        SL.save_map({'th1106': 'https://www.ihibou.com/guides/baby-gift-budget-timing'
+                               '?utm_source=threads&utm_medium=organic_social&utm_campaign=owl_shorts_202611'},
+                    SL.map_path(self.root))
+        reply = '延伸看：https://www.ihibou.com/go/th1106'
         self.write_queue([self.entry(
             id='2026-11-06-evening-owl-ep03-s1', slot='evening',
             publish_at='2026-11-06T20:00:00+08:00', media_type='VIDEO',
@@ -568,10 +571,25 @@ class ValidateTests(Base):
 
     def test_new_self_reply_paths_allow_utm(self):
         utm = '?utm_source=threads&utm_medium=organic_social&utm_campaign=owl_shorts_202611'
-        for path in ('/guides/baby-gift-budget-timing', '/guides/stroller-winter-warmth', '/products/hibou-giftbox',
-                     '/articles/baby-carrier-winter-layers'):
-            text = '延伸看：https://www.ihibou.com' + path + utm
-            self.assertEqual(self.problems(self_reply={'text': text}), [], path)
+        paths = ('/guides/baby-gift-budget-timing', '/guides/stroller-winter-warmth', '/products/hibou-giftbox',
+                 '/articles/baby-carrier-winter-layers')
+        links = {f'th110{i}': 'https://www.ihibou.com' + path + utm for i, path in enumerate(paths)}
+        SL.save_map(links, SL.map_path(self.root))
+        for code, url in links.items():
+            text = '延伸看：https://www.ihibou.com/go/' + code
+            self.assertEqual(self.problems(self_reply={'text': text}), [], url)
+            # The same link written out in full is a long link (Otto 2026-12-12).
+            self.assertTrue(any('long link' in p for p in self.problems(self_reply={'text': '延伸看：' + url})), url)
+
+    def test_short_link_code_must_be_in_the_map(self):
+        problems = self.problems(text='延伸看：https://www.ihibou.com/go/th0101')
+        self.assertTrue(any('not in social/shortlinks.json' in p for p in problems), problems)
+
+    def test_short_link_to_a_path_off_the_playbook_list_is_refused(self):
+        SL.save_map({'th1107': 'https://www.ihibou.com/products/hibou-bib'
+                               '?utm_source=threads&utm_medium=organic_social&utm_campaign=x'}, SL.map_path(self.root))
+        problems = self.problems(self_reply={'text': '延伸看：https://www.ihibou.com/go/th1107'})
+        self.assertTrue(any('TREND_PLAYBOOK' in p for p in problems), problems)
 
 
 if __name__ == '__main__':

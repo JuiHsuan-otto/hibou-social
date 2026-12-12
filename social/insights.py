@@ -23,6 +23,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import shortlinks as SL  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TAIPEI = timezone(timedelta(hours=8))
 API = 'https://graph.threads.net/v1.0'
@@ -107,16 +110,33 @@ def http_api(method, path, params, token):
         raise ApiError(method, path, 0, str(e.reason)) from None
 
 
-def extract_utm_campaign(*texts):
+_SHORT_LINKS = None
+
+
+def short_links():
+    """social/shortlinks.json, read once; {} when it cannot be read."""
+    global _SHORT_LINKS
+    if _SHORT_LINKS is None:
+        try:
+            _SHORT_LINKS = SL.load_map()
+        except (OSError, ValueError):
+            _SHORT_LINKS = {}
+    return _SHORT_LINKS
+
+
+def extract_utm_campaign(*texts, links=None):
+    """utm_campaign from the first link that has one. Short links count as their full URL."""
+    links = short_links() if links is None else links
     for text in texts:
         if not text:
             continue
         if isinstance(text, dict):
-            found = extract_utm_campaign(text.get('text'), text.get('link'))
+            found = extract_utm_campaign(text.get('text'), text.get('link'), links=links)
             if found:
                 return found
             continue
-        match = UTM_RE.search(str(text))
+        text = SL.expand(str(text), links)
+        match = UTM_RE.search(text)
         if match:
             return match.group(1)
         try:

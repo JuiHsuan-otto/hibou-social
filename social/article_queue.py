@@ -26,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import shortlinks as SL  # noqa: E402
 import validate as V  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -383,13 +384,13 @@ def main(argv=None, fetch=None, clock=None, root=None):
     if not entries:
         return 0
     updated = queue + entries
-    problems = V.validate_queue(updated, root)
+    # Site links in the new posts become https://www.ihibou.com/go/<code> (social/shortlinks.py).
+    problems = SL.save_with_short_links(queue_path, updated, entries, root, V.validate_queue)
     if problems:
         for entry_id, problem in problems:
             print(f'::error::{entry_id}: {problem}', file=sys.stderr)
         print('queue.json not written', file=sys.stderr)
         return 1
-    queue_path.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'{len(entries)} entries added to social/queue.json', file=sys.stderr)
     return 0
 
