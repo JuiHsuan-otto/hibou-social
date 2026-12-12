@@ -3733,11 +3733,16 @@
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-12-13T07:05:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "media_type": "TEXT",
     "text": "帶寶寶搭高鐵回老家，車上那一袋要放什麼？\n・紗布巾兩三條，乾的跟用過的分兩邊\n・一套前開扣的替換衣，座位上就換得了\n・尿布、濕紙巾，再加一個裝髒衣服的袋子\n・平常用的安撫小物，不要當天換新的\n・健保卡跟兒童健康手冊，跟大人證件放一起\n月台風大、車廂很暖，上車先減一層再摸後頸。推車能不能推上車，出發前先查高鐵、台鐵官網或問站務人員。\n整理在這：\nhttps://www.ihibou.com/go/th1213b",
     "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險導流（同 #34/#35/#47/#48 流程），2026-12-09 grok-bot 審過並核准。連結頁已上線（HTTP 200、在 sitemap，prod dpl_5NjPx2hK45BXnffb27daWB2auf1r）。Threads 排 12/13（日）07:05：當天另有 12:00 noon-parental-leave、18:05 community-mi-yue-gift，07:05 到 12:00 間隔 4 小時 55 分、12:00 到 18:05 間隔 6 小時 5 分，主題不相近（育嬰留停、彌月禮 vs 返鄉搭車），當天 3 則，沒撞 07:30/12:30/18:30/21:30。UTM campaign=article_baby_train_trip_home。若想先看文案，發文前改回 draft 即可。",
-    "run_id": "49038727232"
+    "run_id": "49038727232",
+    "container_id": "17970386058228916",
+    "published_id": "17981120621939351",
+    "permalink": "https://www.threads.com/@lovehibou/post/Dg3dJxoFf_q",
+    "published_at": "2026-12-13T07:12:31+08:00",
+    "error": null
   },
   {
     "image_url": null,
