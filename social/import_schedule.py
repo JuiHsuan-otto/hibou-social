@@ -22,6 +22,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import shortlinks as SL  # noqa: E402
 import validate as V  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -106,13 +107,13 @@ def main(argv=None):
         if not target.exists():
             shutil.copyfile(source, target)
     queue = sorted(queue + entries, key=lambda e: e.get('publish_at', ''))
-    problems = V.validate_queue(queue, args.root)
+    # Site links in the new posts become https://www.ihibou.com/go/<code> (social/shortlinks.py).
+    problems = SL.save_with_short_links(queue_path, queue, entries, args.root, V.validate_queue)
     if problems:
         for entry_id, problem in problems:
             print(f'::error::{entry_id}: {problem}', file=sys.stderr)
         print('queue.json not written; the copied images are left for inspection', file=sys.stderr)
         return 1
-    queue_path.write_text(json.dumps(queue, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'{len(entries)} entries added to {queue_path.relative_to(args.root)}', file=sys.stderr)
     return 0
 

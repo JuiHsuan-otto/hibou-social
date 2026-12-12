@@ -67,6 +67,13 @@
 - PR 的 CI 會跑 `check_approvals.py`：這個 PR 新增或改過的 `approved_at`，不能晚於寫入它的那個提交的時間（容許 5 分鐘時鐘誤差），也不能晚於現在。之前 PR #34 等幾批把核准時間事先填成之後的時間，紀錄就看不出真正何時核准（B-20261201-06）。
 - 沒改到 `approved_at` 的舊紀錄不會被檢查。
 
+**貼文裡的官網連結一律用短網址（2026-12-12 起）：**
+- 文字和 `self_reply` 裡帶 UTM 的官網網址，改寫成 `https://www.ihibou.com/go/代碼`，例如 `https://www.ihibou.com/go/th1227`。點了會轉到原本帶 UTM 的完整網址，GA4 看到的來源一樣。
+- 對照表在 `social/shortlinks.json`。官網在點擊當下讀 GitHub `main` 上的這個檔，所以新代碼合併後就能用，不用重新部署官網。
+- `article_queue.py`、`import_schedule.py` 寫入佇列時會自動換成短網址。手動加的貼文跑 `python3 social/shortlinks.py social/queue.json`。
+- 代碼是平台加日期：Threads `th`、Facebook `fb`、Instagram `ig`，同一天第二個連結加 `b`。粉專資訊卡用 `ic01`、`ic02`。
+- `validate.py` 擋兩種情況：還留著可以縮短的長網址，以及短網址代碼不在對照表裡。
+
 ## 四、為什麼不會重發
 
 1. 只發 `approved`、而且還在時間窗內的貼文：
