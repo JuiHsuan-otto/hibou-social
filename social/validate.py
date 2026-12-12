@@ -81,7 +81,9 @@ BANNED = (
     'AI 製作', 'AI製作', '以 AI', '以AI', '參考原作', '參考 HiBOU 原作', '非親繪', '非 Tetsu 親繪', '非實景',
 )
 
-# Self-replies may only link to pages on the TREND_PLAYBOOK.md 「連結清單」.
+# Self-replies may only link to pages on this list. It started as the
+# TREND_PLAYBOOK.md 「連結清單」. Article paths are added when the link stays
+# in the reply and the main Threads text is a link-free community question.
 SELF_REPLY_PATHS = (
     '/',
     '/products/hibou-windshield',
@@ -100,6 +102,7 @@ SELF_REPLY_PATHS = (
     '/guides/baby-gift-budget-timing',
     '/guides/stroller-winter-warmth',
     '/products/hibou-giftbox',
+    '/articles/baby-carrier-winter-layers',
 )
 
 URL_RE = re.compile(r'https?://[^\s<>"\'（）「」，。、！？]+')

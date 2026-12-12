@@ -568,7 +568,8 @@ class ValidateTests(Base):
 
     def test_new_self_reply_paths_allow_utm(self):
         utm = '?utm_source=threads&utm_medium=organic_social&utm_campaign=owl_shorts_202611'
-        for path in ('/guides/baby-gift-budget-timing', '/guides/stroller-winter-warmth', '/products/hibou-giftbox'):
+        for path in ('/guides/baby-gift-budget-timing', '/guides/stroller-winter-warmth', '/products/hibou-giftbox',
+                     '/articles/baby-carrier-winter-layers'):
             text = '延伸看：https://www.ihibou.com' + path + utm
             self.assertEqual(self.problems(self_reply={'text': text}), [], path)
 
