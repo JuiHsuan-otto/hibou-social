@@ -202,6 +202,47 @@ def canonical_article_url(url):
     return f'https://{SITE_HOST}{path}'
 
 
+def go_link_code(url):
+    """The code in https://www.ihibou.com/go/<code>, or None."""
+    if not isinstance(url, str):
+        return None
+    match = SL.SHORT_RE.fullmatch(url.strip())
+    return match.group(1) if match else None
+
+
+def article_destination_path(url):
+    """/articles/ or /journals/ path. A query is allowed; short-link destinations carry UTM."""
+    if not isinstance(url, str):
+        return None
+    parts = urllib.parse.urlsplit(url.strip())
+    if parts.scheme != 'https' or parts.netloc != SITE_HOST or parts.fragment:
+        return None
+    if parts.username or parts.password:
+        return None
+    path = parts.path.rstrip('/')
+    if not ARTICLE_PATH_RE.match(path or ''):
+        return None
+    return path
+
+
+def preview_link_path(url, links):
+    """Article or journal path for a Facebook or Threads link field.
+
+    A stored page URL still has no query. A /go link is accepted when its code
+    is in the short-link map and the destination is an /articles/ or /journals/ page.
+    """
+    direct = article_path(url)
+    if direct:
+        return direct
+    code = go_link_code(url)
+    if not code:
+        return None
+    dest = (links or {}).get(code)
+    if not isinstance(dest, str):
+        return None
+    return article_destination_path(dest)
+
+
 def public_image_problem(url):
     """Instagram has to fetch a public JPEG or PNG from the HiBOU site."""
     if not isinstance(url, str) or not url.strip():
@@ -259,7 +300,7 @@ def meta_copy_problems(text, platform):
     return problems
 
 
-def meta_entry_problems(entry):
+def meta_entry_problems(entry, links=None):
     """Content rules for a Facebook or Instagram queue entry."""
     problems = []
     platform = entry_platform(entry)
@@ -273,8 +314,11 @@ def meta_entry_problems(entry):
     if platform == 'facebook':
         if media != 'LINK':
             problems.append('facebook posts use media_type LINK')
-        if not article_path(entry.get('link')):
-            problems.append(f'facebook link must be an https://{SITE_HOST}/articles/ or /journals/ URL with no query')
+        if not preview_link_path(entry.get('link'), links):
+            problems.append(
+                f'facebook link must be an https://{SITE_HOST}/articles/ or /journals/ URL with no query, '
+                'or a /go link whose code is in social/shortlinks.json and points at one'
+            )
         if entry.get('image_url') or entry.get('image_urls') or entry.get('video_url'):
             problems.append('facebook link posts do not take image_url, image_urls or video_url')
     else:
@@ -458,7 +502,7 @@ def validate_entry(entry, root=REPO_ROOT, links=None):
         problems += SL.text_problems('self_reply.text', entry['self_reply'].get('text'), links)
     platform = entry_platform(entry)
     if platform in ('facebook', 'instagram'):
-        return problems + meta_entry_problems(entry)
+        return problems + meta_entry_problems(entry, links)
     if platform != 'threads':
         return problems
 
@@ -486,9 +530,15 @@ def validate_entry(entry, root=REPO_ROOT, links=None):
     if link:
         if media_type != 'TEXT':
             problems.append('link can only be used with media_type TEXT')
-        parts = urllib.parse.urlsplit(link)
-        if parts.scheme != 'https' or parts.netloc != SITE_HOST:
-            problems.append(f'link must be on https://{SITE_HOST}: {link}')
+        if go_link_code(link):
+            if not preview_link_path(link, links):
+                problems.append(
+                    'link /go code must be in social/shortlinks.json and point at an /articles/ or /journals/ page'
+                )
+        else:
+            parts = urllib.parse.urlsplit(link)
+            if parts.scheme != 'https' or parts.netloc != SITE_HOST:
+                problems.append(f'link must be on https://{SITE_HOST}: {link}')
 
     tag = entry.get('topic_tag')
     if tag is not None:
