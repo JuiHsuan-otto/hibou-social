@@ -3581,13 +3581,14 @@
     "platform": "threads",
     "slot": "evening",
     "publish_at": "2026-12-13T18:05:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "送彌月禮，你們會先問對方缺什麼，還是直接挑自己覺得可愛的？\n這週有同事要送彌月，群組裡已經在問「送什麼才不會重複」。\n我自己收到用不到的，最後都堆在櫃子裡，比較想對方直接講缺什麼。\n#育兒日常 #新手爸媽",
     "media_type": "TEXT",
     "note": "Otto 於 2026-12-07 08:28 核准改寫文案，發進育兒日常社群（topic_tag）。",
     "approval_note": "2026-12-09 Claude：開頭改成家長會問的問句（Otto 12/9「好，照做」；Meta 2026-12 Threads 指南＋近 80 篇數據：問句開頭的資訊文瀏覽多很多），其餘文字不變",
     "approved_by": "claude",
-    "approved_at": "2026-12-09T00:26:50+08:00"
+    "approved_at": "2026-12-09T00:26:50+08:00",
+    "run_id": "49096874703"
   },
   {
     "image_url": null,
