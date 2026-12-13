@@ -2467,7 +2467,7 @@
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-12-14T07:05:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "帶寶寶出門，包包好像永遠塞不下？\n半天和一整天要帶的量不一樣，先照行程算，再把常用的放固定位置。\nhttps://www.ihibou.com/go/th1214b",
     "image_url": null,
     "image_sha256": null,
@@ -2483,7 +2483,12 @@
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
     "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖",
-    "run_id": "49177216195"
+    "run_id": "49177216195",
+    "container_id": "17970521370228916",
+    "published_id": "18141951790731032",
+    "permalink": "https://www.threads.com/@lovehibou/post/Dg6B97UD2sa",
+    "published_at": "2026-12-14T07:12:40+08:00",
+    "error": null
   },
   {
     "id": "2026-12-14-facebook-parenting-outing-bag-checklist",
