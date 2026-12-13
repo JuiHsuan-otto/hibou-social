@@ -106,6 +106,7 @@ SELF_REPLY_PATHS = (
     '/guides/stroller-winter-warmth',
     '/products/hibou-giftbox',
     '/articles/baby-carrier-winter-layers',
+    '/articles/second-baby-mi-yue-gift',
 )
 
 URL_RE = re.compile(r'https?://[^\s<>"\'（）「」，。、！？]+')
