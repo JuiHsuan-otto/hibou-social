@@ -3636,11 +3636,16 @@
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-12-15T07:05:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "media_type": "TEXT",
     "text": "寶寶快滿月，家裡群組就開始問：要不要辦？油飯蛋糕要送誰？\n先把這幾件想好，就不會手忙腳亂：\n先問長輩對陽曆還是農曆，再挑大家方便的那天\n油飯、蛋糕的名單分三欄：長輩、會來家裡的親友、同事群組\n剃胎毛、做胎毛筆是家裡想做再做，有疑問先問兒科醫師\n收到的禮順手記下來，回禮才不會漏\n各地各家做法不同，整理好的清單放這裡\nhttps://www.ihibou.com/go/th1215b\n#育兒日常 #做滿月",
     "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險導流；清單型短文＋連結（12/05 月齡卡清單型約 28 小時 101 觀看，高於文章導流約 70），2026-12-07 grok-bot 審過並核准。連結頁已上線（HTTP 200、在 sitemap，prod dpl_7aiHieTiYf5fqo77eX1WZwgDEy9o）。Threads 排 12/15（二）07:05：當天另一則是 12:00 noon-holiday-trip，間隔 4 小時 55 分，當天 2 則，沒撞 07:30。UTM campaign=article_baby_full_month_customs。若想先看文案，發文前改回 draft 即可。",
-    "run_id": "49416838685"
+    "run_id": "49416838685",
+    "container_id": "17970641004228916",
+    "published_id": "18091777526327894",
+    "permalink": "https://www.threads.com/@lovehibou/post/Dg8mvwrn-_7",
+    "published_at": "2026-12-15T07:12:33+08:00",
+    "error": null
   },
   {
     "image_url": null,
