@@ -2523,7 +2523,7 @@
     "platform": "instagram",
     "slot": "noon",
     "publish_at": "2026-12-14T12:25:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "出門前最後一刻還在翻包包？\n小鷹把外出包要帶的東西，照半天、一整天分好了。\n連結放在簡介。",
     "image_url": "https://www.ihibou.com/images/shop-card-upgrade/bottle_carrier-card.jpg",
     "image_sha256": null,
@@ -2540,7 +2540,11 @@
     "approved_at": "2026-11-24T09:30:00+08:00",
     "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖",
     "run_id": "49233463192",
-    "error": "POST /17841405693522523/media -> 500: {\"error\":{\"message\":\"An unknown error has occurred.\",\"type\":\"OAuthException\",\"code\":1,\"fbtrace_id\":\"AdbTPL2CV8f9cwdixja9b7b\"}}"
+    "error": null,
+    "container_id": "18478455256189785",
+    "published_id": "18256748764309709",
+    "permalink": "https://www.instagram.com/p/Dg65GvfF4lY/",
+    "published_at": "2026-12-14T15:14:27+08:00"
   },
   {
     "id": "2026-12-16-threads-kindergarten-handkerchief-clip",
