@@ -54,11 +54,13 @@ def mp4_bytes():
 class FakeThreads:
     """Records every call; answers like the Threads API."""
 
-    def __init__(self, username='lovehibou', user_id=USER_ID, recent=None, quota=10, fail=None, statuses=None):
+    def __init__(self, username='lovehibou', user_id=USER_ID, recent=None, quota=10, fail=None, statuses=None,
+                 limit_errors=None):
         self.username, self.user_id = username, user_id
         self.recent = list(recent or [])
         self.quota = quota
         self.fail = fail or {}            # path suffix -> ApiError to raise
+        self.limit_errors = list(limit_errors or [])  # popped on each quota lookup; None means success
         self.statuses = statuses           # container status answers, None = FINISHED
         self.calls = []
         self.count = 0
@@ -76,6 +78,10 @@ class FakeThreads:
         if path == '/me':
             return {'id': self.user_id, 'username': self.username}
         if path.endswith('/threads_publishing_limit'):
+            if self.limit_errors:
+                error = self.limit_errors.pop(0)
+                if error is not None:
+                    raise error
             return {'data': [{'quota_usage': self.quota, 'config': {'quota_total': 250},
                               'reply_quota_usage': 0, 'reply_config': {'quota_total': 1000}}]}
         if method == 'GET' and path.endswith('/threads'):
@@ -97,6 +103,11 @@ class FakeThreads:
 def auth_error():
     return P.ApiError('GET', '/me', 400, json.dumps({'error': {'message': 'Error validating access token: Session has expired',
                                                                'type': 'OAuthException', 'code': 190}}))
+
+
+def limit_error(status, code, message='An unknown error has occurred'):
+    body = json.dumps({'error': {'message': message, 'type': 'OAuthException', 'code': code}})
+    return P.ApiError('GET', f'/{USER_ID}/threads_publishing_limit', status, body)
 
 
 class Base(unittest.TestCase):
@@ -139,10 +150,10 @@ class Base(unittest.TestCase):
         path = self.root / 'social' / 'receipts' / '2026-10.jsonl'
         return [json.loads(l) for l in path.read_text(encoding='utf-8').splitlines()] if path.exists() else []
 
-    def run_publish(self, api, *args, env=None, now=None):
+    def run_publish(self, api, *args, env=None, now=None, sleep=None):
         env = dict(ENV, **(env or {}))
         return P.main(['publish', *args], root=self.root, env=env, api=api, clock=lambda: now or self.now,
-                      sleep=lambda s: None, head=lambda url: (200, 'image/jpeg', '1234'), commit=False)
+                      sleep=sleep or (lambda s: None), head=lambda url: (200, 'image/jpeg', '1234'), commit=False)
 
 
 class PreflightTests(Base):
@@ -181,6 +192,128 @@ class PreflightTests(Base):
         code = P.main(['check'], root=self.root, env=dict(ENV), api=api, clock=lambda: self.now,
                       sleep=lambda s: None, head=None, commit=False)
         self.assertEqual(code, 0)
+        self.assertEqual(api.posts, [])
+        self.assertEqual(self.queue_path.read_bytes(), self.queue_before)
+
+
+class LimitOutageTests(Base):
+    """A blip on threads_publishing_limit must not abort the run."""
+
+    def publish(self, api, **kwargs):
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = self.run_publish(api, **kwargs)
+        text = buf.getvalue()
+        self.assertNotIn(ENV['HIBOU_THREADS_TOKEN'], text)
+        return code, text
+
+    def test_transient_classification(self):
+        self.assertTrue(limit_error(500, 1).transient)
+        self.assertTrue(limit_error(503, 1).transient)
+        self.assertTrue(limit_error(400, 1).transient)
+        self.assertTrue(limit_error(400, 2, 'Service temporarily unavailable').transient)
+        self.assertTrue(P.ApiError('GET', f'/{USER_ID}/threads_publishing_limit', 0, 'timed out').transient)
+        expired = auth_error()
+        self.assertTrue(expired.auth)
+        self.assertFalse(expired.transient)
+        hard = limit_error(400, 100, 'Invalid parameter')
+        self.assertFalse(hard.auth)
+        self.assertFalse(hard.transient)
+
+    def test_http_500_code_1_retries_then_publishes(self):
+        sleeps = []
+        api = FakeThreads(fail={'/threads_publishing_limit': limit_error(500, 1)})
+        code, text = self.publish(api, sleep=lambda seconds: sleeps.append(seconds))
+        self.assertEqual(code, 0)
+        limits = [call for call in api.calls if call[1].endswith('/threads_publishing_limit')]
+        self.assertEqual(len(limits), P.LIMIT_ATTEMPTS)
+        self.assertEqual(sleeps[:len(P.LIMIT_BACKOFF_SECONDS)], list(P.LIMIT_BACKOFF_SECONDS))
+        self.assertEqual(sleeps[len(P.LIMIT_BACKOFF_SECONDS):], [P.POLL_EVERY])
+        self.assertIn('改靠每日上限繼續', text)
+        self.assertEqual(self.queue()[0]['status'], 'published')
+        self.assertEqual(len(api.posts), 2)
+
+    def test_oauth_code_2_does_not_abort(self):
+        api = FakeThreads(fail={'/threads_publishing_limit': limit_error(400, 2, 'Service temporarily unavailable')})
+        code, text = self.publish(api)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.queue()[0]['status'], 'published')
+        self.assertIn('改靠每日上限繼續', text)
+
+    def test_timeout_does_not_abort(self):
+        api = FakeThreads(fail={'/threads_publishing_limit': P.ApiError(
+            'GET', f'/{USER_ID}/threads_publishing_limit', 0, 'timed out')})
+        code, text = self.publish(api)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.queue()[0]['status'], 'published')
+        self.assertIn('改靠每日上限繼續', text)
+
+    def test_retry_then_success_still_reads_the_quota(self):
+        sleeps = []
+        api = FakeThreads(limit_errors=[limit_error(500, 1), limit_error(500, 1)])
+        code, text = self.publish(api, sleep=lambda seconds: sleeps.append(seconds))
+        self.assertEqual(code, 0)
+        self.assertEqual(sleeps[:len(P.LIMIT_BACKOFF_SECONDS)], list(P.LIMIT_BACKOFF_SECONDS))
+        self.assertEqual(sleeps[len(P.LIMIT_BACKOFF_SECONDS):], [P.POLL_EVERY])
+        self.assertIn('24 小時額度：貼文 10/250', text)
+        self.assertNotIn('改靠每日上限繼續', text)
+        self.assertEqual(self.queue()[0]['status'], 'published')
+
+    def test_auth_on_the_limit_endpoint_is_not_retried(self):
+        sleeps = []
+        api = FakeThreads(fail={'/threads_publishing_limit': auth_error()})
+        code, text = self.publish(api, sleep=lambda seconds: sleeps.append(seconds))
+        self.assertEqual(code, 1)
+        self.assertEqual(sleeps, [])
+        limits = [call for call in api.calls if call[1].endswith('/threads_publishing_limit')]
+        self.assertEqual(len(limits), 1)
+        self.assertEqual(api.posts, [])
+        self.assertEqual(self.queue()[0]['status'], 'approved')
+        self.assertEqual(self.queue_path.read_bytes(), self.queue_before)
+        self.assertIn('Threads 這次不發', text)
+
+    def test_non_transient_limit_error_stops_threads(self):
+        api = FakeThreads(fail={'/threads_publishing_limit': limit_error(400, 100, 'Invalid parameter')})
+        code, text = self.publish(api)
+        self.assertEqual(code, 1)
+        limits = [call for call in api.calls if call[1].endswith('/threads_publishing_limit')]
+        self.assertEqual(len(limits), 1)
+        self.assertEqual(api.posts, [])
+        self.assertEqual(self.queue()[0]['status'], 'approved')
+        self.assertNotIn('改靠每日上限繼續', text)
+
+    def test_daily_cap_still_applies_when_the_limit_endpoint_is_down(self):
+        recent = [{'id': str(i), 'text': f'早安貼文 {i}', 'timestamp': f'2026-10-30T{i:02d}:00:00+0000', 'permalink': ''}
+                  for i in range(15)]
+        api = FakeThreads(recent=recent, fail={'/threads_publishing_limit': limit_error(500, 1)})
+        code, text = self.publish(api)
+        self.assertEqual(code, 1)
+        self.assertEqual(api.posts, [])
+        self.assertEqual(self.queue()[0]['status'], 'approved')
+        self.assertIn(f'每日上限 {P.DAILY_POST_CAP}', text)
+
+    def test_real_quota_exhaustion_still_stops_threads(self):
+        api = FakeThreads(quota=P.QUOTA_STOP)
+        code, text = self.publish(api)
+        self.assertEqual(code, 1)
+        self.assertEqual(api.posts, [])
+        self.assertEqual(self.queue()[0]['status'], 'approved')
+        self.assertIn('Threads 這次不發', text)
+
+    def test_check_survives_a_limit_500(self):
+        import io
+        from contextlib import redirect_stdout
+        api = FakeThreads(fail={'/threads_publishing_limit': limit_error(500, 1)})
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = P.main(['check'], root=self.root, env=dict(ENV), api=api, clock=lambda: self.now,
+                          sleep=lambda _seconds: None, head=None, commit=False)
+        text = buf.getvalue()
+        self.assertEqual(code, 0)
+        self.assertIn('改靠每日上限繼續', text)
+        self.assertNotIn(ENV['HIBOU_THREADS_TOKEN'], text)
         self.assertEqual(api.posts, [])
         self.assertEqual(self.queue_path.read_bytes(), self.queue_before)
 

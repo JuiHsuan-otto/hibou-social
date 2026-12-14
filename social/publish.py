@@ -13,11 +13,16 @@ that platform and does not change Threads.
 Tokens come only from environment variables. They are never printed, written
 to a file or put in an error message.
 
-Every mode first runs the same pre-flight, in this order, and stops the whole
-run on the first failure: the token must belong to @lovehibou (and to the
-expected user id once HIBOU_THREADS_USER_ID is set), the token age is
-reported, the 24-hour publishing quota must have room, and social/queue.json
-must pass validate.py.
+Every mode checks the Threads account, the token age, and the 24-hour
+publishing quota, then social/queue.json via validate.py. A wrong account,
+an invalid token, or a used-up quota stops Threads only. A transient failure
+of the quota lookup (HTTP 5xx, network error, timeout, or OAuthException
+code 1 or 2) is retried twice with a short pause; if it is still down, the
+run logs a warning and continues, and the queue's own daily cap still applies.
+Facebook and Instagram are not blocked by a Threads preflight or publish
+failure, and a failure on one of those platforms does not block the others.
+The process exits non-zero if any platform genuinely failed. An invalid
+queue.json still sends nothing.
 
 An entry can never go out twice:
   1. only `approved` entries inside their time window are considered
@@ -26,7 +31,7 @@ An entry can never go out twice:
   2. if one of the account's recent posts already starts with the same first
      line, the entry is recorded as published instead of being sent;
   3. the entry is set to `publishing` and that change is pushed to GitHub
-     before any API call that posts; if the push fails, nothing is sent;
+     before any API call that posts; if the push fails, that post is not sent;
   4. an entry left in `publishing` by an earlier run is reported, never retried.
 """
 from __future__ import annotations
@@ -55,6 +60,12 @@ API = 'https://graph.threads.net/v1.0'
 TOKEN_DAYS = 60
 TOKEN_WARN_DAYS, TOKEN_ALARM_DAYS = 10, 3
 QUOTA_STOP = 240           # Threads allows 250 API posts per rolling 24 hours
+# Meta sometimes returns HTTP 500 / OAuthException code 1 on the quota lookup
+# while the token is fine (threads-engage keeps working). Retry twice, then
+# keep going and let DAILY_POST_CAP decide. A real quota or auth failure does not.
+LIMIT_ATTEMPTS = 3
+LIMIT_BACKOFF_SECONDS = (2, 5)
+TRANSIENT_OAUTH_CODES = (1, 2)
 DAILY_POST_CAP = 15        # top-level Threads posts per Taipei day, queue + Claude trend/bedtime tasks; Otto raised 4 to 15 on 2026-12-02; test posts excluded
 RECENT_LIMIT = 25          # recent posts read for the duplicate check and the daily cap
 POLL_EVERY, POLL_MAX, POLL_FALLBACK = 5, 60, 30
@@ -94,14 +105,30 @@ class ApiError(Exception):
         # Only the path is shown: the token travels in the query or the form body.
         super().__init__(f'{method} {path} -> {status}: {body[:300]}')
 
+    def _oauth(self):
+        try:
+            return json.loads(self.body).get('error') or {}
+        except (ValueError, AttributeError):
+            return {}
+
     @property
     def auth(self):
-        try:
-            err = json.loads(self.body).get('error') or {}
-        except (ValueError, AttributeError):
-            err = {}
+        err = self._oauth()
         message = str(err.get('message', self.body)).lower()
         return err.get('code') in (102, 190) or 'expired' in message
+
+    @property
+    def transient(self):
+        """True for a blip that should not, by itself, stop publishing.
+
+        HTTP 5xx, a network error or timeout (status 0), or OAuthException
+        code 1 or 2. An expired or invalid token (code 190) is never transient.
+        """
+        if self.auth:
+            return False
+        if self.status == 0 or self.status >= 500:
+            return True
+        return self._oauth().get('code') in TRANSIENT_OAUTH_CODES
 
 
 def http_api(method, path, params, token):
@@ -120,6 +147,8 @@ def http_api(method, path, params, token):
         raise ApiError(method, path, e.code, e.read().decode('utf-8', 'replace')) from None
     except urllib.error.URLError as e:
         raise ApiError(method, path, 0, str(e.reason)) from None
+    except TimeoutError as e:
+        raise ApiError(method, path, 0, str(e)) from None
 
 
 def http_head(url):
@@ -275,9 +304,38 @@ class Runner:
             return self._api(method, path, params or {}, self.token)
         except ApiError as e:
             if e.auth:
-                raise Abort('Threads token 無效或已過期，本次整批跳過，佇列不改。'
+                raise Abort('Threads token 無效或已過期，Threads 這次不發，佇列不改。'
                             '請 Otto 重新產生 token，更新 HIBOU_THREADS_TOKEN 與 HIBOU_THREADS_TOKEN_ISSUED') from None
             raise
+
+    def publishing_limit(self):
+        """Return the quota payload, or None if the lookup stayed temporarily down.
+
+        Auth errors still raise Abort (via call). Any other non-transient error
+        is re-raised so Threads stops. Facebook and Instagram are decided later.
+        """
+        path = f'/{self.user_id}/threads_publishing_limit'
+        params = {'fields': 'quota_usage,config,reply_quota_usage,reply_config'}
+        last = None
+        for attempt in range(LIMIT_ATTEMPTS):
+            try:
+                return self.call('GET', path, params)
+            except Abort:
+                raise
+            except ApiError as err:
+                last = err
+                if not err.transient or attempt == LIMIT_ATTEMPTS - 1:
+                    break
+                wait = LIMIT_BACKOFF_SECONDS[min(attempt, len(LIMIT_BACKOFF_SECONDS) - 1)]
+                self.say(f'24 小時額度查詢暫時失敗，{wait} 秒後重試（第 {attempt + 1} 次）')
+                self.sleep(wait)
+        if last is not None and last.transient:
+            self.say(
+                f'讀不到 24 小時發文額度（{last}）。已重試 {LIMIT_ATTEMPTS - 1} 次，這次改靠每日上限繼續',
+                'warning',
+            )
+            return None
+        raise last
 
     def preflight(self):
         """Account, token age, quota. Returns True when the quota still has room."""
@@ -290,9 +348,9 @@ class Runner:
         me = self.call('GET', '/me', {'fields': 'id,username'})
         username, user_id = me.get('username'), str(me.get('id', ''))
         if username != expected:
-            raise Abort(f'帳號不符：預期 @{expected}，實際 @{username}；本次不發任何貼文')
+            raise Abort(f'帳號不符：預期 @{expected}，實際 @{username}；Threads 這次不發')
         if expected_id and user_id != expected_id:
-            raise Abort(f'帳號不符：預期 @{expected}（id {expected_id}），實際 @{username}（id {user_id}）；本次不發任何貼文')
+            raise Abort(f'帳號不符：預期 @{expected}（id {expected_id}），實際 @{username}（id {user_id}）；Threads 這次不發')
         self.user_id = user_id
         self.say(f'帳號：@{username}（id {user_id}）')
         if not expected_id:
@@ -312,8 +370,10 @@ class Runner:
             else:
                 self.say(f'token 剩 {left} 天')
 
-        limit = self.call('GET', f'/{user_id}/threads_publishing_limit',
-                          {'fields': 'quota_usage,config,reply_quota_usage,reply_config'})
+        limit = self.publishing_limit()
+        if limit is None:
+            # Transient lookup failure. Daily cap still applies inside the send loop.
+            return True
         row = (limit.get('data') or [{}])[0]
         usage = row.get('quota_usage')
         total = (row.get('config') or {}).get('quota_total')
@@ -445,7 +505,12 @@ class Runner:
     # ---- modes --------------------------------------------------------------
 
     def check(self):
-        quota_ok = self.preflight()
+        try:
+            quota_ok = self.preflight()
+        except ApiError as exc:
+            self.say(f'Threads 前置檢查失敗：{exc}', 'error')
+            self.failed = True
+            quota_ok = False
         valid = self.validate()
         queue, now = self.store.queue, self.now()
         counts = {}
@@ -465,8 +530,9 @@ class Runner:
                           key=lambda e: e['publish_at'])
         for e in upcoming[:4]:
             self.say(f"接下來：{e['publish_at'][:16]} {e['slot']} {e['id']}")
-        for post in self.recent_posts()[:5]:
-            self.say(f"最近貼文：{(post.get('timestamp') or '')[:16]} {post.get('permalink', '')} 「{first_line(post.get('text'))[:30]}」")
+        if self.user_id:
+            for post in self.recent_posts()[:5]:
+                self.say(f"最近貼文：{(post.get('timestamp') or '')[:16]} {post.get('permalink', '')} 「{first_line(post.get('text'))[:30]}」")
         self.note_meta()
         self.check_meta()
         return 1 if (self.failed or not valid or not quota_ok) else 0
@@ -509,26 +575,61 @@ class Runner:
 
     def publish(self, dry_run=False, entry_id=None):
         cli_dry = dry_run
-        quota_ok = self.preflight()
-        if not quota_ok:
-            raise Abort('24 小時貼文額度快用完，本次不發')
-        if not self.validate():
-            raise Abort('queue.json 驗證不通過，本次整批不發')
-
         target = None
         if entry_id:
             target = self.store.entry(entry_id)
             if target is None:
                 raise Abort(f'queue.json 沒有 {entry_id}')
+        # Invalid copy blocks every platform. A Threads failure does not.
+        if not self.validate():
+            raise Abort('queue.json 驗證不通過，本次整批不發')
+
+        run_threads = target is None or V.entry_platform(target) == 'threads'
+        if run_threads:
+            blocked = self._threads_block()
+            if blocked:
+                self.say(blocked, 'error')
+                self.failed = True
+            else:
+                try:
+                    self._send_threads(dry_run, target)
+                except Abort as exc:
+                    self.say(str(exc), 'error')
+                    self.failed = True
+                except ApiError as exc:
+                    self.say(f'Threads 發文中斷：{exc}', 'error')
+                    self.failed = True
+
+        if target is None or V.entry_platform(target) != 'threads':
+            try:
+                self.publish_meta(cli_dry, target)
+            except Abort as exc:
+                self.say(str(exc), 'error')
+                self.failed = True
+        return 1 if self.failed else 0
+
+    def _threads_block(self):
+        """None when Threads may publish. Otherwise an error that blocks Threads only."""
+        try:
+            quota_ok = self.preflight()
+        except Abort as exc:
+            return str(exc)
+        except ApiError as exc:
+            return f'Threads 前置檢查失敗：{exc}'
+        if not quota_ok:
+            return '24 小時貼文額度快用完，Threads 這次不發'
+        return None
+
+    def _send_threads(self, dry_run, target):
         enabled = self.env.get('THREADS_PUBLISH_ENABLED', '').strip().lower() == 'true'
         if not dry_run and not enabled:
             if target and target.get('slot') == 'test' and target.get('approved_by') == 'otto':
                 self.say('THREADS_PUBLISH_ENABLED 不是 true，但這是 Otto 核准的測試貼文，照常發出')
             else:
                 dry_run = True
-                self.say('THREADS_PUBLISH_ENABLED 不是 true（總開關關著），本次改為 dry-run，不發任何貼文', 'notice')
+                self.say('THREADS_PUBLISH_ENABLED 不是 true（總開關關著），Threads 本次改為 dry-run', 'notice')
         if not dry_run and self.branch != 'main':
-            raise Abort(f'只能從 main 發文，這次是 {self.branch}')
+            raise Abort(f'只能從 main 發 Threads，這次是 {self.branch}')
 
         for e in self.store.queue:
             if e.get('status') == 'publishing':
@@ -607,8 +708,9 @@ class Runner:
                 self.store.update(entry['id'], {'status': 'failed', 'error': note},
                                   self.receipt(entry, 'fail', note=note), f"chore(threads): {entry['id']} failed")
                 self.failed = True
+                # A dead token stops the rest of Threads. Other platforms still run.
                 if isinstance(err, Abort):
-                    raise
+                    break
                 continue
 
             permalink = None
@@ -646,11 +748,8 @@ class Runner:
                                       f"chore(threads): {entry['id']} self-reply")
                     self.say(f"{entry['id']} 已自己回覆導流連結")
 
-        considered = target is None or V.entry_platform(target) == 'threads'
-        if considered and sent == 0 and not self.failed:
+        if sent == 0 and not self.failed:
             self.say('這次沒有要發的貼文' if not dry_run else 'dry-run 結束，沒有發任何貼文')
-        self.publish_meta(cli_dry, target)
-        return 1 if self.failed else 0
 
     def note_meta(self):
         """One status line. The token and the Instagram id are never printed."""
@@ -780,8 +879,13 @@ class Runner:
             mode = modes.get(platform)
             if not mode or mode == 'skip':
                 continue
-            for entry in grouped.get(platform) or []:
-                self._meta_one(client, entry, mode == 'dry', now, recent.get(platform) or [])
+            # A push failure on one platform must not skip the other.
+            try:
+                for entry in grouped.get(platform) or []:
+                    self._meta_one(client, entry, mode == 'dry', now, recent.get(platform) or [])
+            except Abort as exc:
+                self.say(str(exc), 'error')
+                self.failed = True
 
     def _meta_one(self, client, entry, dry, now, recent):
         platform = V.entry_platform(entry)

@@ -37,13 +37,15 @@ THREADS_ENV = {
 }
 
 
-def threads_entry():
-    return {
+def threads_entry(**changes):
+    entry = {
         'id': '2026-11-24-morning-hello', 'slot': 'morning', 'publish_at': '2026-11-24T07:00:00+08:00',
         'status': 'approved', 'media_type': 'TEXT', 'text': '早安，小鷹先來打聲招呼。',
         'link': None, 'topic_tag': '育兒日常', 'self_reply': None,
         'approved_by': 'otto', 'approved_at': '2026-11-23T10:00:00+08:00',
     }
+    entry.update(changes)
+    return entry
 
 
 def facebook_entry(**changes):
@@ -71,9 +73,13 @@ def instagram_entry(**changes):
 
 
 class FakeThreads:
-    def __init__(self):
+    def __init__(self, limit_error=None, me_error=None, fail_create=False, quota=1):
         self.calls = []
         self.count = 0
+        self.limit_error = limit_error
+        self.me_error = me_error
+        self.fail_create = fail_create
+        self.quota = quota
 
     @property
     def posts(self):
@@ -83,13 +89,19 @@ class FakeThreads:
         assert token == THREADS_ENV['HIBOU_THREADS_TOKEN']
         self.calls.append((method, path, dict(params)))
         if path == '/me':
+            if self.me_error:
+                raise self.me_error
             return {'id': '1234567890', 'username': 'lovehibou'}
         if path.endswith('/threads_publishing_limit'):
-            return {'data': [{'quota_usage': 1, 'config': {'quota_total': 250},
+            if self.limit_error:
+                raise self.limit_error
+            return {'data': [{'quota_usage': self.quota, 'config': {'quota_total': 250},
                               'reply_quota_usage': 0, 'reply_config': {'quota_total': 1000}}]}
         if method == 'GET' and path.endswith('/threads'):
             return {'data': []}
         if method == 'POST' and path.endswith('/threads'):
+            if self.fail_create:
+                raise P.ApiError('POST', path, 500, '{"error":{"message":"container failed"}}')
             self.count += 1
             return {'id': f'container{self.count}'}
         if method == 'POST' and path.endswith('/threads_publish'):
@@ -102,11 +114,12 @@ class FakeThreads:
 
 
 class FakeGraph:
-    def __init__(self, page_id=PAGE_ID, ig_id=IG_ID, quota=1, recent_feed=None, fail=None):
+    def __init__(self, page_id=PAGE_ID, ig_id=IG_ID, quota=1, recent_feed=None, fail=None, post_fail=None):
         self.page_id, self.ig_id = page_id, ig_id
         self.quota = quota
         self.recent_feed = list(recent_feed or [])
         self.fail = fail or {}
+        self.post_fail = post_fail or {}
         self.calls = []
         self.n = 0
 
@@ -121,6 +134,10 @@ class FakeGraph:
         for suffix, error in self.fail.items():
             if path == suffix or path.endswith(suffix):
                 raise error
+        if method == 'POST':
+            for suffix, error in self.post_fail.items():
+                if path.endswith(suffix):
+                    raise error
         if path == '/me':
             return {'id': self.page_id, 'name': 'HiBOU 喜福'}
         if path == '/debug_token':
@@ -379,6 +396,99 @@ class PublishMetaTests(QueueCase):
             server.shutdown()
         self.assertNotIn(PAGE_TOKEN, str(caught.exception))
         self.assertNotIn(PAGE_TOKEN, caught.exception.body)
+
+
+class PlatformIsolationTests(QueueCase):
+    """A failure on one platform must not stop the others."""
+
+    when = datetime(2026, 11, 24, 18, 45, tzinfo=TAIPEI)
+    live = {
+        'FB_PUBLISH_ENABLED': 'true',
+        'IG_PUBLISH_ENABLED': 'true',
+        'HIBOU_FB_PAGE_TOKEN': PAGE_TOKEN,
+        'HIBOU_IG_USER_ID': IG_ID,
+        'HIBOU_FB_PAGE_ID': PAGE_ID,
+    }
+
+    def entries(self):
+        due = {'slot': 'evening', 'publish_at': '2026-11-24T18:10:00+08:00'}
+        return [threads_entry(**due), facebook_entry(), instagram_entry(**due)]
+
+    def publish_all(self, threads, graph):
+        import io
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = self.publish_queue(threads, graph, self.when, self.entries(), env=self.live)
+        text = buf.getvalue()
+        self.assertNotIn(THREADS_ENV['HIBOU_THREADS_TOKEN'], text)
+        self.assertNotIn(PAGE_TOKEN, text)
+        return code, text
+
+    def saved(self):
+        return {entry['id']: entry for entry in self.queue()}
+
+    def test_limit_500_still_publishes_every_due_platform(self):
+        err = P.ApiError(
+            'GET', '/1234567890/threads_publishing_limit', 500,
+            json.dumps({'error': {'message': 'An unknown error has occurred', 'type': 'OAuthException', 'code': 1}}),
+        )
+        code, text = self.publish_all(FakeThreads(limit_error=err), FakeGraph())
+        self.assertEqual(code, 0)
+        self.assertIn('改靠每日上限繼續', text)
+        saved = self.saved()
+        self.assertEqual(saved['2026-11-24-morning-hello']['status'], 'published')
+        self.assertEqual(saved['2026-11-24-facebook-outing']['status'], 'published')
+        self.assertEqual(saved['2026-11-24-instagram-outing']['status'], 'published')
+
+    def test_threads_quota_blocks_threads_and_still_publishes_meta(self):
+        code, text = self.publish_all(FakeThreads(quota=P.QUOTA_STOP), FakeGraph())
+        self.assertEqual(code, 1)
+        self.assertIn('Threads 這次不發', text)
+        saved = self.saved()
+        self.assertEqual(saved['2026-11-24-morning-hello']['status'], 'approved')
+        self.assertEqual(saved['2026-11-24-facebook-outing']['status'], 'published')
+        self.assertEqual(saved['2026-11-24-instagram-outing']['status'], 'published')
+
+    def test_threads_auth_failure_still_publishes_facebook_and_instagram(self):
+        me_error = P.ApiError(
+            'GET', '/me', 400,
+            json.dumps({'error': {'message': 'Error validating access token: Session has expired',
+                                  'type': 'OAuthException', 'code': 190}}),
+        )
+        code, text = self.publish_all(FakeThreads(me_error=me_error), FakeGraph())
+        self.assertEqual(code, 1)
+        self.assertIn('無效或已過期', text)
+        saved = self.saved()
+        self.assertEqual(saved['2026-11-24-morning-hello']['status'], 'approved')
+        self.assertEqual(saved['2026-11-24-facebook-outing']['status'], 'published')
+        self.assertEqual(saved['2026-11-24-instagram-outing']['status'], 'published')
+
+    def test_threads_publish_failure_still_publishes_facebook_and_instagram(self):
+        code, _text = self.publish_all(FakeThreads(fail_create=True), FakeGraph())
+        self.assertEqual(code, 1)
+        saved = self.saved()
+        self.assertEqual(saved['2026-11-24-morning-hello']['status'], 'failed')
+        self.assertEqual(saved['2026-11-24-facebook-outing']['status'], 'published')
+        self.assertEqual(saved['2026-11-24-instagram-outing']['status'], 'published')
+
+    def test_facebook_failure_still_publishes_threads_and_instagram(self):
+        graph = FakeGraph(post_fail={'/feed': M.GraphError('POST', f'/{PAGE_ID}/feed', 500, '{"error":{"message":"boom"}}')})
+        code, _text = self.publish_all(FakeThreads(), graph)
+        self.assertEqual(code, 1)
+        saved = self.saved()
+        self.assertEqual(saved['2026-11-24-morning-hello']['status'], 'published')
+        self.assertEqual(saved['2026-11-24-facebook-outing']['status'], 'failed')
+        self.assertEqual(saved['2026-11-24-instagram-outing']['status'], 'published')
+
+    def test_instagram_failure_still_publishes_threads_and_facebook(self):
+        graph = FakeGraph(post_fail={'/media': M.GraphError('POST', f'/{IG_ID}/media', 500, '{"error":{"message":"boom"}}')})
+        code, _text = self.publish_all(FakeThreads(), graph)
+        self.assertEqual(code, 1)
+        saved = self.saved()
+        self.assertEqual(saved['2026-11-24-morning-hello']['status'], 'published')
+        self.assertEqual(saved['2026-11-24-facebook-outing']['status'], 'published')
+        self.assertEqual(saved['2026-11-24-instagram-outing']['status'], 'failed')
 
 
 class ValidateMetaTests(unittest.TestCase):

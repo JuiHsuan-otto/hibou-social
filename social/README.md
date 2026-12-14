@@ -89,8 +89,8 @@
 5. 同一天（台北時間）最多 15 則一般 Threads 貼文（Otto 2026-12-02 由 4 則放寬），測試貼文不算。Facebook 與 Instagram 也不算進這 15 則。
 
 **每次發文前還會先檢查：**
-- token 是不是 lovehibou 的，而且帳號 id 也要對得上。不對就整批停止、一則都不發。
-- 24 小時發文額度是否還夠（官方上限 250，用到 240 就停）。
+- token 是不是 lovehibou 的，而且帳號 id 也要對得上。不對就停 Threads、佇列不改；Facebook 與 Instagram 仍照各自的開關發。
+- 24 小時發文額度是否還夠（官方上限 250，用到 240 就停 Threads）。這個查詢若是暫時性錯誤（HTTP 5xx、網路、逾時，或 OAuthException code 1、2），會先短暫停再試兩次；還是失敗就記警告，改靠每日上限繼續，不會拿這個錯誤擋下整次執行。額度真的用完才停 Threads。Facebook 與 Instagram 不受這個查詢影響。
 - 佇列內容是否通過 `validate.py`，規則如下：
   - 500 字以內，不放 emoji。
   - 連結最多 5 個，只能連到 `www.ihibou.com`。
@@ -147,7 +147,7 @@ bash social/refresh_token.sh
 
 ## 八、給維護的人
 
-- `publish.py`：主程式，只用 Python 標準函式庫。Threads 發完後才處理 Facebook 與 Instagram。
+- `publish.py`：主程式，只用 Python 標準函式庫。Threads 處理完（或 Threads 前置／發文失敗）之後才處理 Facebook 與 Instagram。一個平台失敗不會讓另一個平台不發；真的有平台失敗時，這次執行結束仍是失敗。
 - `meta_publish.py`：粉專連結貼文、Instagram 單圖與輪播。token 只從環境變數進來。
 - `article_queue.py`：讀一篇活著的文章，產生三個平台的草稿。
 - `validate.py`：佇列檢查，CI 和發文前都會跑。
@@ -227,7 +227,7 @@ Instagram 的說明裡沒有連結。`bio_link` 記的是這篇文章的網址�
 
 **什麼時候才會真的貼出去：** `FB_PUBLISH_ENABLED` 或 `IG_PUBLISH_ENABLED` 是 `true`，而且這次是從 `main` 跑、不是手動的 dry-run。兩個開關分開。緊急停止就把對應的變數改成 `false`。已經貼出去的，程式不會刪。
 
-Threads 的 token 如果無效，整次執行還是會先停，Facebook 與 Instagram 也不會發。這點跟原來的 Threads 檢查一樣。
+Threads 的 token 如果無效，Threads 這次不發，這次執行會失敗；Facebook 與 Instagram 仍照各自的開關發。發文額度查詢暫時失敗時也一樣，不會擋住另外兩個平台。
 
 ### Otto 要在 Meta 設定的權限
 
