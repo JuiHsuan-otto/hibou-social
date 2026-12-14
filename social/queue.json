@@ -3862,14 +3862,19 @@
     "platform": "threads",
     "slot": "noon",
     "publish_at": "2026-12-14T15:40:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "冬天晚上帶寶寶出門，你們都怎麼判斷穿太多還是太少？\n我媽都說摸一下後頸就好，我還是會在玄關站著換來換去。\n你們家有自己的抓法嗎？\n#育兒日常 #新手媽媽",
     "media_type": "TEXT",
     "note": "社群提問，無連結。2026-12-11 grok-bot 審過並核准。排 12/14（一）12:00：當天另有 07:05 parenting-outing-bag-checklist、20:00 evening-romper-box，間隔 4 小時 55 分與 8 小時。主題是晚上出門怎麼抓穿太多或太少，跟當天外出包、彌月禮盒不同；12/11 換季穿衣隔了 12/12，12/17 預防針穿衣隔了 12/15 與 12/16。當天 Threads 3 則，沒撞 07:30/12:30/18:30/21:30。12:00 由 12:45 那班送出。",
     "approval_note": "2026-12-11 grok-bot 審過這則社群提問（無連結、問句開頭、後頸只當家常說法、不做醫療判斷），並設 approved。",
     "approved_by": "grok-bot",
     "approved_at": "2026-12-11T10:38:32+08:00",
-    "run_id": "49237866480"
+    "run_id": "49237866480",
+    "container_id": "17970553824228916",
+    "published_id": "18083863868765007",
+    "permalink": "https://www.threads.com/@lovehibou/post/Dg68p1qFbDt",
+    "published_at": "2026-12-14T15:45:27+08:00",
+    "error": null
   },
   {
     "image_url": null,
