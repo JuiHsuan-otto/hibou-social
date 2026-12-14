@@ -2523,7 +2523,7 @@
     "platform": "instagram",
     "slot": "noon",
     "publish_at": "2026-12-14T12:25:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "出門前最後一刻還在翻包包？\n小鷹把外出包要帶的東西，照半天、一整天分好了。\n連結放在簡介。",
     "image_url": "https://www.ihibou.com/images/shop-card-upgrade/bottle_carrier-card.jpg",
     "image_sha256": null,
@@ -2539,7 +2539,7 @@
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
     "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖",
-    "run_id": "49220269943",
+    "run_id": "49223480423",
     "error": "POST /17841405693522523/media -> 500: {\"error\":{\"message\":\"An unknown error has occurred.\",\"type\":\"OAuthException\",\"code\":1,\"fbtrace_id\":\"ASrptxk7OHrKyYu7CEAc6zV\"}}"
   },
   {
