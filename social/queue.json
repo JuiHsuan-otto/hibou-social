@@ -2563,7 +2563,7 @@
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-12-16T07:05:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "入園清單寫了「手帕」，但手帕帶去常常就找不到？\n短夾、長夾、繡名字款怎麼選，夾口怎麼開才不傷布，這篇有實拍。\nhttps://www.ihibou.com/go/th1216b",
     "image_url": null,
     "image_sha256": null,
@@ -2579,7 +2579,12 @@
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
     "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖",
-    "run_id": "49671277498"
+    "run_id": "49671277498",
+    "container_id": "17970767298228916",
+    "published_id": "17973384528239550",
+    "permalink": "https://www.threads.com/@lovehibou/post/Dg_LjtKD1n0",
+    "published_at": "2026-12-16T07:12:43+08:00",
+    "error": null
   },
   {
     "id": "2026-12-16-facebook-kindergarten-handkerchief-clip",
