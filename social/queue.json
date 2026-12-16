@@ -3915,14 +3915,19 @@
     "platform": "threads",
     "slot": "noon",
     "publish_at": "2026-12-16T12:00:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "第一次帶寶寶回外婆家，你們最怕忘記帶什麼？\n過年那趟我包塞很滿，到了才發現用習慣的口水巾還掛在家裡。\n小東西最容易漏掉，你們有過嗎？\n#育兒日常 #新手媽媽",
     "media_type": "TEXT",
     "note": "社群提問，無連結。2026-12-11 grok-bot 審過並核准。排 12/16（三）12:00：當天另有 07:05 kindergarten-handkerchief-clip、20:00 evening-custom，間隔 4 小時 55 分與 8 小時。主題是第一次回外婆家、過年最怕忘記什麼，跟 12/13 高鐵返鄉、12/18 return-bags 都隔了一天以上，當天手帕夾和客製刺繡也不相近。當天 Threads 3 則，沒撞 07:30/12:30/18:30/21:30。12:00 由 12:45 那班送出。",
     "approval_note": "2026-12-11 grok-bot 審過這則社群提問（無連結、問句開頭），並設 approved。",
     "approved_by": "grok-bot",
     "approved_at": "2026-12-11T10:38:32+08:00",
-    "run_id": "49716268566"
+    "run_id": "49716268566",
+    "container_id": "17970792507228916",
+    "published_id": "17980359501156982",
+    "permalink": "https://www.threads.com/@lovehibou/post/Dg_t4gxDabR",
+    "published_at": "2026-12-16T12:12:36+08:00",
+    "error": null
   },
   {
     "image_url": null,
