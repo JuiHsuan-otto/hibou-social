@@ -2619,7 +2619,7 @@
     "platform": "instagram",
     "slot": "noon",
     "publish_at": "2026-12-16T12:25:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "手帕夾短夾、長夾、繡名字款，怎麼選？\n還有陪孩子認出「這條是我的」的小方法。\n連結放在簡介。",
     "image_url": "https://www.ihibou.com/products/images/hibou-hanky-clip/main.jpg",
     "image_sha256": null,
@@ -2635,7 +2635,12 @@
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
     "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖",
-    "run_id": "49720075230"
+    "run_id": "49720075230",
+    "container_id": "18478872454189785",
+    "published_id": "18133068859879662",
+    "permalink": "https://www.instagram.com/p/Dg_xGePG_SR/",
+    "published_at": "2026-12-16T12:40:43+08:00",
+    "error": null
   },
   {
     "id": "2026-11-26-threads-baby-winter-sleep-warmth",
