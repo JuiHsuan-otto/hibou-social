@@ -108,6 +108,10 @@ SELF_REPLY_PATHS = (
     '/articles/baby-carrier-winter-layers',
     '/articles/second-baby-mi-yue-gift',
     '/articles/baby-bedtime-routine',
+    '/articles/family-return-trip-two-bags',
+    '/articles/baby-winter-bath',
+    '/guides/baby-month-cards',
+    '/articles/newborn-supplies-zones',
 )
 
 URL_RE = re.compile(r'https?://[^\s<>"\'（）「」，。、！？]+')
