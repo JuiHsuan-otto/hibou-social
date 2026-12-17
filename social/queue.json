@@ -3737,13 +3737,14 @@
     "platform": "threads",
     "slot": "morning",
     "publish_at": "2026-12-17T07:05:00+08:00",
-    "status": "approved",
+    "status": "skipped",
     "media_type": "TEXT",
     "text": "寒流天打預防針，寶寶要穿多厚？包包帶什麼？\n寒流天帶寶寶去打預防針，包裡我只放這幾樣：\n・兒童健康手冊和健保卡，收同一格\n・一套前開扣的替換衣\n・兩三條紗布巾，乾的跟用過的分開\n・平常用的安撫小物，不要當天換新的\n・風大再帶推車防風罩，口鼻露出來，進診所就打開\n衣服重點是好脫，不是穿很厚。打哪裡、怎麼露，照醫護人員說的就好。\n穿法跟等候區怎麼減衣服，整理在這：\nhttps://www.ihibou.com/go/th1217b",
-    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險導流（同 #34/#35/#47 流程），2026-12-08 grok-bot 審過並核准。連結頁已上線（HTTP 200、在 sitemap，prod dpl_G566zwHutev9crJZUmNNq85Kdp5Y）。Threads 排 12/17（四）07:05：當天另一則是 12:00 noon-sweat-towel，間隔 4 小時 55 分，主題不相近，當天 2 則，沒撞 07:30/12:30/18:30/21:30。UTM campaign=article_baby_vaccine_day_winter_outfit。若想先看文案，發文前改回 draft 即可。",
+    "note": "missed window",
     "approval_note": "2026-12-09 Claude：開頭改成家長會問的問句（Otto 12/9「好，照做」；Meta 2026-12 Threads 指南＋近 80 篇數據：問句開頭的資訊文瀏覽多很多），其餘文字不變",
     "approved_by": "claude",
-    "approved_at": "2026-12-09T00:26:50+08:00"
+    "approved_at": "2026-12-09T00:26:50+08:00",
+    "run_id": "49968436768"
   },
   {
     "image_url": null,
