@@ -108,6 +108,7 @@ SELF_REPLY_PATHS = (
     '/articles/baby-carrier-winter-layers',
     '/articles/second-baby-mi-yue-gift',
     '/articles/baby-bedtime-routine',
+    '/articles/baby-photos-at-home',
     '/articles/family-return-trip-two-bags',
     '/articles/baby-winter-bath',
     '/guides/baby-month-cards',
