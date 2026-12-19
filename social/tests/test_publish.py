@@ -754,7 +754,7 @@ class ValidateTests(Base):
         utm = '?utm_source=threads&utm_medium=organic_social&utm_campaign=owl_shorts_202611'
         paths = ('/guides/baby-gift-budget-timing', '/guides/stroller-winter-warmth', '/products/hibou-giftbox',
                  '/articles/baby-carrier-winter-layers', '/articles/second-baby-mi-yue-gift',
-                 '/articles/baby-bedtime-routine')
+                 '/articles/baby-bedtime-routine', '/articles/baby-photos-at-home')
         links = {f'th110{i}': 'https://www.ihibou.com' + path + utm for i, path in enumerate(paths)}
         SL.save_map(links, SL.map_path(self.root))
         for code, url in links.items():
