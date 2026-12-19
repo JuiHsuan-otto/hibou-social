@@ -4319,7 +4319,7 @@
     "note": "2026-12-19 grok-bot 審過並核准（Otto 授權每日成長任務自動排低風險導流，同 #34/#35/#47/#48/#50 流程）。文章今天上線，撰寫當下該網址 HTTP 404，上線前打不開是預期的。FB 文章時段固定週一、三 12:20；最近一檔是 2027-02-03（三）12:20，下一個空的週一是 2027-02-08 12:20，當天粉專沒有其他貼文。週二、四、五 12:20 留給 Business Suite。link 與正文同一個 /go 代碼，utm_source=facebook、utm_campaign=article_baby_photos_at_home。正文不放 hashtag。文案跟 Threads、IG 不同段。二月發，切角放滿月和日常在家留影，不寫聖誕。fb0208 已指向蘋果平安符袋，此則用 fb0208b，不重用、不改指向。"
   },
   {
-    "image_url": "https://www.ihibou.com/images/shop-card-upgrade/blanket-card.jpg",
+    "image_url": "https://www.ihibou.com/products/images/blanket/apple.jpg",
     "image_sha256": null,
     "image_urls": null,
     "video_url": null,
@@ -4337,7 +4337,7 @@
     "publish_at": "2027-02-08T12:25:00+08:00",
     "status": "approved",
     "media_type": "IMAGE",
-    "text": "在家幫寶寶拍照，一條鋪平的六重紗被子就很順手。\n正反兩面織色不同，換一面像換了場景。拍照時鋪在地面墊子上，人留在旁邊；拍完收好，晚上還能繼續用。\n要睡覺時讓寶寶仰睡，床上留空，不把被子留在床上。\n完整的拍法寫在官網專欄，連結放在簡介。",
-    "note": "2026-12-19 grok-bot 審過並核准。IG 與 FB 同日，晚 5 分鐘（2027-02-08 12:25）。文章今天上線，撰寫當下還沒上線（HTTP 404，上線前打不開是預期的），og:image 還拿不到；validate.py 只收 JPEG 或 PNG，改用官網既有呼呼大睡被實拍 images/shop-card-upgrade/blanket-card.jpg（HTTP 200，image/jpeg）。bio_link 不帶 UTM，不另建 ig 短網址（說明不能放連結，bio_link 維持文章網址）。正文不放 hashtag。文案跟 FB、Threads 不同段。"
+    "text": "在家幫寶寶拍照，一條鋪平的六重紗被子就很順手。\n正反兩面織色不同，換一面像換了場景。\n拍照時鋪在地面墊子上，人留在旁邊；拍完收好，平常照常用。\n還不太會翻身的小寶寶，睡覺時仰睡、床上留空，被子先收起來。\n完整的拍法寫在官網專欄，連結放在簡介。",
+    "note": "2026-12-19 grok-bot 審過並核准。IG 與 FB 同日，晚 5 分鐘（2027-02-08 12:25）。文章今天上線，撰寫當下還沒上線（HTTP 404，上線前打不開是預期的），og:image 還拿不到；validate.py 只收 JPEG 或 PNG，改用官網既有呼呼大睡被實拍 products/images/blanket/apple.jpg（HTTP 200，image/jpeg）。bio_link 不帶 UTM，不另建 ig 短網址（說明不能放連結，bio_link 維持文章網址）。正文不放 hashtag。文案跟 FB、Threads 不同段。"
   }
 ]
