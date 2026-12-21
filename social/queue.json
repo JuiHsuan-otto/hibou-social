@@ -2285,7 +2285,7 @@
     "platform": "instagram",
     "slot": "noon",
     "publish_at": "2026-12-21T12:25:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "寶寶我最罩不只推車能用，揹巾也可以。\n怎麼固定、分腿按釦怎麼扣、髒了怎麼洗，圖解放在官網。\n連結放在簡介。",
     "image_url": "https://www.ihibou.com/images/content-relay-w02/prod-og.png",
     "image_sha256": null,
@@ -2300,7 +2300,8 @@
     "media_type": "IMAGE",
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
-    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。"
+    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
+    "run_id": "50729697467"
   },
   {
     "id": "2026-12-02-threads-family-stories-baby-gifts",
