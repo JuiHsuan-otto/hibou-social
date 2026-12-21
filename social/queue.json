@@ -4110,14 +4110,19 @@
     "platform": "threads",
     "slot": "evening",
     "publish_at": "2026-12-21T18:05:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "冬天幫寶寶洗完澡，你們家最手忙腳亂的是哪一步？\n我家是人一抱出來，毛巾還捲著，衣服袖子又翻到裡面。一邊哄、一邊找，浴室門都還沒關。\n你們家是擦乾、穿衣服，還是把人抱去房間那一段？\n#育兒日常 #新手媽媽",
     "media_type": "TEXT",
     "note": "社群提問，無連結，不寫水溫、也不做醫療判斷。2026-12-12 指標：12/12 community-bedtime-ritual 412 觀看、12/11 community-weather-layers 222、12/09 community-stroller-wind 161，帶文章連結約 53–130。2026-12-13 grok-bot 審過並核准。排 12/21（一）18:05：當天另一則 Threads 是 12:00 noon-windshield，間隔 6 小時 5 分。主題是洗完澡哪一步最亂，跟當天防風罩安裝、12/08 冬天洗澡文章、1/7 浴巾、1/26 洗完澡順序都不相近。當天 Threads 2 則（粉專 12:20、IG 12:25 不算進這 15 則）。沒撞 07:30/12:30/18:30/21:30。18:05 由 18:10 起那幾班送出。",
     "approval_note": "2026-12-13 grok-bot 審過這則社群提問（無連結、問句開頭、不寫水溫或醫療判斷），並設 approved。",
     "approved_by": "grok-bot",
     "approved_at": "2026-12-13T10:40:40+08:00",
-    "run_id": "50777687070"
+    "run_id": "50777687070",
+    "container_id": "17971451502228916",
+    "published_id": "17944445592401477",
+    "permalink": "https://www.threads.com/@lovehibou/post/DhNPDtNkRN9",
+    "published_at": "2026-12-21T18:12:37+08:00",
+    "error": null
   },
   {
     "image_url": null,
