@@ -2257,7 +2257,7 @@
     "platform": "facebook",
     "slot": "noon",
     "publish_at": "2026-12-21T12:20:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "冬天推車、揹巾出門，寶寶我最罩怎麼裝最順？\n從固定位置、下擺分腿按釦，到進室內要不要拿掉、髒了怎麼洗，這篇都配了圖。",
     "image_url": null,
     "image_sha256": null,
@@ -2273,7 +2273,12 @@
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
     "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
-    "run_id": "50729697467"
+    "run_id": "50729697467",
+    "container_id": null,
+    "published_id": "704258603022785_1623635576465008",
+    "permalink": "https://www.facebook.com/1591363026358930/posts/1623635576465008",
+    "published_at": "2026-12-21T12:40:41+08:00",
+    "error": null
   },
   {
     "id": "2026-12-21-instagram-parenting-windshield-usage",
