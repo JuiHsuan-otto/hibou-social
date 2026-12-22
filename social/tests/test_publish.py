@@ -755,7 +755,8 @@ class ValidateTests(Base):
         paths = ('/guides/baby-gift-budget-timing', '/guides/stroller-winter-warmth', '/products/hibou-giftbox',
                  '/articles/baby-carrier-winter-layers', '/articles/second-baby-mi-yue-gift',
                  '/articles/baby-bedtime-routine', '/articles/baby-photos-at-home',
-                 '/articles/mi-yue-greeting-card-messages')
+                 '/articles/mi-yue-greeting-card-messages',
+                 '/articles/newborn-swaddle-guide')
         links = {f'th110{i}': 'https://www.ihibou.com' + path + utm for i, path in enumerate(paths)}
         SL.save_map(links, SL.map_path(self.root))
         for code, url in links.items():
