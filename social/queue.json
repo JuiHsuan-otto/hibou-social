@@ -4044,10 +4044,11 @@
     "platform": "threads",
     "slot": "noon",
     "publish_at": "2026-12-22T12:00:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "media_type": "TEXT",
     "text": "冬天揹巾裡，你們給寶寶穿幾件？\n我家沒有一定的件數。後頸跟胸口溫溫的、乾的，我就先出門。厚外套披在外面，臉跟口鼻留在外面。\n你們是穿在裡面，還是披在外面？\n#育兒日常 #新手媽媽",
-    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險導流（同 #34/#35/#47/#48/#50 流程），2026-12-12 grok-bot 審過並核准。連結頁已上線（HTTP 200、在 sitemap）。正文是社群提問、不放連結（無連結社群提問約 160–220 觀看，帶文章連結約 58–100）。文章連結放 self_reply，utm_campaign=article_baby_carrier_winter_layers。Threads 排 12/22（二）12:00：當天另一則是 20:00 evening-dongzhi-antikick，間隔 8 小時，主題是防踢被、不相近。沒有跟 12/14 晚上穿衣或 12/17 預防針穿衣同一天或相鄰日。當天 Threads 2 則，沒撞 07:30/12:30/18:30/21:30。若想先看文案，發文前改回 draft 即可。"
+    "note": "Otto 授權 Grok Bot 每日成長任務自動排低風險導流（同 #34/#35/#47/#48/#50 流程），2026-12-12 grok-bot 審過並核准。連結頁已上線（HTTP 200、在 sitemap）。正文是社群提問、不放連結（無連結社群提問約 160–220 觀看，帶文章連結約 58–100）。文章連結放 self_reply，utm_campaign=article_baby_carrier_winter_layers。Threads 排 12/22（二）12:00：當天另一則是 20:00 evening-dongzhi-antikick，間隔 8 小時，主題是防踢被、不相近。沒有跟 12/14 晚上穿衣或 12/17 預防針穿衣同一天或相鄰日。當天 Threads 2 則，沒撞 07:30/12:30/18:30/21:30。若想先看文案，發文前改回 draft 即可。",
+    "run_id": "50969860255"
   },
   {
     "image_url": null,
