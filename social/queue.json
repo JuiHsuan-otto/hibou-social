@@ -4444,10 +4444,11 @@
     "platform": "threads",
     "slot": "evening",
     "publish_at": "2026-12-23T20:00:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "media_type": "TEXT",
     "text": "朋友生了，彌月卡片你們都寫什麼？\n我上次寫了一大段，後來才想到對方這幾天根本沒時間慢慢看。\n你們會先恭喜寶寶，還是先問媽媽還好不好？\n#彌月禮",
-    "note": "2026-12-21 grok-bot 審過並核准（Otto 授權每日成長任務自動排低風險導流，同 #34/#35/#47/#48/#50/#67 流程）。文章「彌月祝福語怎麼寫？送朋友、同事、長輩的賀卡範例與不踩雷提醒」已上線，撰寫當下 https://www.ihibou.com/articles/mi-yue-greeting-card-messages HTTP 200。正文是社群提問、不放連結（2026-12-12 指標：無連結社群提問 161–412 觀看，帶文章連結約 53–130）。文章連結放 self_reply，utm_campaign=article_mi_yue_greeting_card_messages。th1223 已指向 12/23 出門包清單，此則用 th1223b，不重用、不改指向。Threads 排 12/23（三）20:00：當天另一則是 12:00 2026-12-23-noon-outing-bag，間隔 8 小時，主題是聖誕連假出門包、不相近。當天 Threads 2 則，沒撞 07:30/12:30/18:30/21:30。20:00 由 20:10 那班送出。若想先看文案，發文前改回 draft 即可。"
+    "note": "2026-12-21 grok-bot 審過並核准（Otto 授權每日成長任務自動排低風險導流，同 #34/#35/#47/#48/#50/#67 流程）。文章「彌月祝福語怎麼寫？送朋友、同事、長輩的賀卡範例與不踩雷提醒」已上線，撰寫當下 https://www.ihibou.com/articles/mi-yue-greeting-card-messages HTTP 200。正文是社群提問、不放連結（2026-12-12 指標：無連結社群提問 161–412 觀看，帶文章連結約 53–130）。文章連結放 self_reply，utm_campaign=article_mi_yue_greeting_card_messages。th1223 已指向 12/23 出門包清單，此則用 th1223b，不重用、不改指向。Threads 排 12/23（三）20:00：當天另一則是 12:00 2026-12-23-noon-outing-bag，間隔 8 小時，主題是聖誕連假出門包、不相近。當天 Threads 2 則，沒撞 07:30/12:30/18:30/21:30。20:00 由 20:10 那班送出。若想先看文案，發文前改回 draft 即可。",
+    "run_id": "51329135077"
   },
   {
     "image_url": null,
