@@ -2382,7 +2382,7 @@
     "platform": "instagram",
     "slot": "noon",
     "publish_at": "2026-12-23T12:25:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "想知道新生禮拆開來長怎樣？\n三位媽媽的開箱和試用心得，小衣服、圍兜、布巾怎麼用都寫了。\n連結放在簡介。",
     "image_url": "https://www.ihibou.com/products/images/hibou-giftbox/legacy-giftbox-window.jpg",
     "image_sha256": null,
@@ -2397,7 +2397,8 @@
     "media_type": "IMAGE",
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
-    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。"
+    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
+    "run_id": "51249006011"
   },
   {
     "id": "2026-12-07-threads-parenting-6gauze-guide",
