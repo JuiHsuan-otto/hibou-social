@@ -111,6 +111,7 @@ SELF_REPLY_PATHS = (
     '/articles/baby-photos-at-home',
     '/articles/mi-yue-greeting-card-messages',
     '/articles/newborn-swaddle-guide',
+    '/articles/baby-sleep-sack-guide',
     '/articles/family-return-trip-two-bags',
     '/articles/baby-winter-bath',
     '/guides/baby-month-cards',
