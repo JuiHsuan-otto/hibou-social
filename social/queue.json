@@ -2354,7 +2354,7 @@
     "platform": "facebook",
     "slot": "noon",
     "publish_at": "2026-12-23T12:20:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "真實家庭的新生禮開箱：羅好吃的禮盒，加上 Miss Lulu、泡芙媽的單品試用。\n小衣服、圍兜、布巾各在什麼時候派上用場，看她們怎麼用最清楚。",
     "image_url": null,
     "image_sha256": null,
@@ -2369,7 +2369,8 @@
     "media_type": "LINK",
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
-    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。"
+    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
+    "run_id": "51249006011"
   },
   {
     "id": "2026-12-23-instagram-family-stories-baby-gifts",
