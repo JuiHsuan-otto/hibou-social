@@ -116,6 +116,9 @@ SELF_REPLY_PATHS = (
     '/articles/baby-winter-bath',
     '/guides/baby-month-cards',
     '/articles/newborn-supplies-zones',
+    '/articles/postpartum-confinement-prep',
+    '/articles/baby-first-lunar-new-year',
+    '/guides/baby-subsidy-calculator',
 )
 
 URL_RE = re.compile(r'https?://[^\s<>"\'（）「」，。、！？]+')
