@@ -97,6 +97,7 @@ SELF_REPLY_PATHS = (
     '/articles/parenting-baby-gift-guide',
     '/articles/parenting-maternity-list',
     '/articles/parenting-bib-guide',
+    '/articles/parenting-bib-types-guide',
     '/articles/parenting-baby-soothing',
     '/articles/parenting-gauze-washing',
     '/articles/parenting-rainy-laundry',
