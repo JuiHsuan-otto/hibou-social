@@ -1502,11 +1502,16 @@
     },
     "pin_after_post": false,
     "source": "threads_drafts_20261221_20270131",
-    "status": "publishing",
+    "status": "published",
     "approval_note": "2026-12-09 Claude：開頭改成家長會問的問句（Otto 12/9「好，照做」；Meta 2026-12 Threads 指南＋近 80 篇數據：問句開頭的資訊文瀏覽多很多），其餘文字不變",
     "approved_by": "claude",
     "approved_at": "2026-12-09T00:26:50+08:00",
-    "run_id": "51945916682"
+    "run_id": "51945916682",
+    "container_id": "17972237415228916",
+    "published_id": "18456832312135550",
+    "permalink": "https://www.threads.com/@lovehibou/post/DhaUxEclX2r",
+    "published_at": "2026-12-26T20:12:36+08:00",
+    "error": null
   },
   {
     "id": "2026-12-27-noon-bib-guide",
