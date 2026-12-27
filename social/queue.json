@@ -4233,14 +4233,19 @@
     "platform": "threads",
     "slot": "evening",
     "publish_at": "2026-12-27T18:05:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "text": "年底大掃除，寶寶的東西哪一類最難收？\n小鷹投襪子一票。洗好永遠少一隻，抽屜一開又滾出來。\n你們是衣服、奶嘴夾，還是捨不得丟的小卡片？",
     "media_type": "TEXT",
     "note": "社群提問，無連結。原擬問回診預防針包包多帶什麼，12/17 已有 baby-vaccine-day-winter-outfit，改問年底大掃除哪一類衣物小物最難收。2026-12-13 grok-bot 審過並核准。排 12/27（日）18:05：當天另一則是 12:00 noon-bib-guide，間隔 6 小時 5 分。主題跟圍兜版型不相近。當天 Threads 2 則，沒撞 07:30/12:30/18:30/21:30。18:05 由 18:10 起那幾班送出。",
     "approval_note": "Otto 2026-12-24 17:44 在任務裡回「可以發」（文件「小鷹兩週共鳴貼文與媽媽禮小量測試」）。原文「我家／我後來」找不到是誰的經歷，改成提問和小鷹的口吻。",
     "approved_by": "otto",
     "approved_at": "2026-12-24T17:46:39+08:00",
-    "run_id": "52093100468"
+    "run_id": "52093100468",
+    "container_id": "17972414730228916",
+    "published_id": "18145601092529206",
+    "permalink": "https://www.threads.com/@lovehibou/post/Dhcr0oolurY",
+    "published_at": "2026-12-27T18:12:32+08:00",
+    "error": null
   },
   {
     "image_url": null,
