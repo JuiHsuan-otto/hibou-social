@@ -1530,10 +1530,15 @@
     },
     "pin_after_post": false,
     "source": "threads_drafts_20261221_20270131",
-    "status": "publishing",
+    "status": "published",
     "approved_by": "otto",
     "approved_at": "2026-11-14T18:12:00+08:00",
-    "run_id": "52055147996"
+    "run_id": "52055147996",
+    "container_id": "17972368416228916",
+    "published_id": "17920277196560714",
+    "permalink": "https://www.threads.com/@lovehibou/post/DhcCn9lIEDE",
+    "published_at": "2026-12-27T12:12:32+08:00",
+    "error": null
   },
   {
     "id": "2026-12-28-evening-gift-timing",
