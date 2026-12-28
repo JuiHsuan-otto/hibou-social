@@ -2493,7 +2493,7 @@
     "platform": "instagram",
     "slot": "noon",
     "publish_at": "2026-12-28T12:25:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "手帕、口水巾、拍嗝巾、防踢被，都是六重紗，用途差很多。\n先挑家裡最常拿的那件，尺寸和洗法放在官網。\n連結放在簡介。",
     "image_url": "https://www.ihibou.com/products/images/carrier_main.jpg",
     "image_sha256": null,
@@ -2508,7 +2508,8 @@
     "media_type": "IMAGE",
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
-    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。"
+    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
+    "run_id": "52225819966"
   },
   {
     "id": "2026-12-09-threads-parenting-bib-guide",
