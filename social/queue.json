@@ -2465,7 +2465,7 @@
     "platform": "facebook",
     "slot": "noon",
     "publish_at": "2026-12-28T12:20:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "六重紗用品那麼多，不知道先買哪一個？\n先分清楚擦拭、胸前替換、揹巾、保暖四種用途，再看尺寸和洗法，這篇有實拍比較。",
     "image_url": null,
     "image_sha256": null,
@@ -2480,7 +2480,8 @@
     "media_type": "LINK",
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
-    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。"
+    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
+    "run_id": "52225819966"
   },
   {
     "id": "2026-12-28-instagram-parenting-6gauze-guide",
