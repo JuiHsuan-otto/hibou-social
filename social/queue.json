@@ -4710,7 +4710,7 @@
     "platform": "threads",
     "slot": "bedtime",
     "publish_at": "2026-12-28T21:30:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "media_type": "TEXT",
     "text": "我是小鷹，一隻住在冰箱上面的貓頭鷹\n\n這家有媽媽、爸爸，還有五個月大的糰子。對面三樓那家快生了，窗簾常常忘記拉。\n\n我和他們都是 HiBOU 喜福畫出來的，不過每天看到的事，你家可能也有。\n\n昨天媽媽的咖啡熱了三次，最後是爸爸喝掉的。\n\n你家今天，什麼東西熱了又放涼？",
     "image_url": null,
@@ -4725,7 +4725,8 @@
     "source": "xiaoying_story_20261224",
     "approval_note": "Otto 2026-12-24 17:44 在任務裡回「可以發」（文件「小鷹兩週共鳴貼文與媽媽禮小量測試」）。文件裡的貓頭鷹圖示拿掉，因為佇列規則不收 emoji。",
     "approved_by": "otto",
-    "approved_at": "2026-12-24T17:46:39+08:00"
+    "approved_at": "2026-12-24T17:46:39+08:00",
+    "run_id": "52306231073"
   },
   {
     "id": "2026-12-29-threads-xiaoying-hospital-bag",
