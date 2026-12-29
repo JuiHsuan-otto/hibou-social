@@ -4738,7 +4738,7 @@
     "platform": "threads",
     "slot": "bedtime",
     "publish_at": "2026-12-29T21:30:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "media_type": "TEXT",
     "text": "寫給快要當爸爸的人。\n\n對面三樓下個月生，先生昨晚問：「待產包在哪？」\n\n小鷹幫他列了五件，那天之前要先知道：\n1. 哪一袋是住院的，哪一袋是出院的\n2. 孕婦健康手冊、健保卡、身分證放在哪一格\n3. 醫院電話存進手機，半夜從哪個門進去\n4. 汽座先照說明書裝好，後向的\n5. 臨時缺東西，誰可以送過來\n\n你家隊友現在答得出幾個？",
     "image_url": null,
@@ -4756,7 +4756,12 @@
     "approval_note": "Otto 2026-12-24 17:44 在任務裡回「可以發」（文件「小鷹兩週共鳴貼文與媽媽禮小量測試」）。",
     "approved_by": "otto",
     "approved_at": "2026-12-24T17:46:39+08:00",
-    "run_id": "52532124980"
+    "run_id": "52532124980",
+    "container_id": "17972799594228916",
+    "published_id": "18446131147146291",
+    "permalink": "https://www.threads.com/@lovehibou/post/DhiMwz4lcsO",
+    "published_at": "2026-12-29T21:36:34+08:00",
+    "error": null
   },
   {
     "id": "2026-12-30-threads-xiaoying-toy-ranking",
