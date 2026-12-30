@@ -4781,7 +4781,7 @@
     "platform": "threads",
     "slot": "bedtime",
     "publish_at": "2026-12-30T21:30:00+08:00",
-    "status": "publishing",
+    "status": "published",
     "media_type": "TEXT",
     "text": "糰子的玩具排行榜。\n\n第三名：會唱歌的那個，八百多塊。\n第二名：裝它的紙箱。\n第一名：爸爸的拖鞋。\n\n你家第一名是什麼？",
     "image_url": null,
@@ -4797,7 +4797,12 @@
     "approval_note": "Otto 2026-12-24 17:44 在任務裡回「可以發」（文件「小鷹兩週共鳴貼文與媽媽禮小量測試」）。",
     "approved_by": "otto",
     "approved_at": "2026-12-24T17:46:39+08:00",
-    "run_id": "52761165300"
+    "run_id": "52761165300",
+    "container_id": "17972914317228916",
+    "published_id": "17943627402125090",
+    "permalink": "https://www.threads.com/@lovehibou/post/Dhkxj1XlS2h",
+    "published_at": "2026-12-30T21:36:36+08:00",
+    "error": null
   },
   {
     "id": "2026-12-31-threads-xiaoying-pack-light",
