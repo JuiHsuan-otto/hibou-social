@@ -2578,7 +2578,7 @@
     "platform": "instagram",
     "slot": "noon",
     "publish_at": "2026-12-30T12:25:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "text": "三角、圓形、360°，口水巾版型差在哪？\n扣起來的樣子和替換量怎麼算，用照片比給你看。\n連結放在簡介。",
     "image_url": "https://www.ihibou.com/images/parenting/scarf/01-9900c0cb.jpg",
     "image_sha256": null,
@@ -2593,7 +2593,8 @@
     "media_type": "IMAGE",
     "approved_by": "claude",
     "approved_at": "2026-11-24T09:30:00+08:00",
-    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。"
+    "note": "Otto 2026-11-24「不需要模擬了，直接上線作業」；Claude 改寫文案並看過圖 2026-11-27 與既有 evergreen 對調 12:20/12:25 日期，文案不變。",
+    "run_id": "52680686664"
   },
   {
     "id": "2026-12-14-threads-parenting-outing-bag-checklist",
