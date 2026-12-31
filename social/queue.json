@@ -4809,7 +4809,7 @@
     "platform": "threads",
     "slot": "bedtime",
     "publish_at": "2026-12-31T21:30:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "media_type": "TEXT",
     "text": "爸爸說：「才住一晚，簡單帶就好。」\n\n小鷹數了一下，媽媽腦袋裡的「簡單」：\n尿布、濕紙巾、裝髒衣服的袋子\n替換衣服兩套，再一套，怕吐奶\n奶瓶，還有洗奶瓶的東西\n兒童健康手冊、健保卡\n糰子睡覺要穿的那件\n\n下次換爸爸打包，媽媽負責說「簡單帶就好」。",
     "image_url": null,
@@ -4826,7 +4826,8 @@
     "source": "xiaoying_story_20261224",
     "approval_note": "Otto 2026-12-24 17:44 在任務裡回「可以發」（文件「小鷹兩週共鳴貼文與媽媽禮小量測試」）。",
     "approved_by": "otto",
-    "approved_at": "2026-12-24T17:46:39+08:00"
+    "approved_at": "2026-12-24T17:46:39+08:00",
+    "run_id": "52974254142"
   },
   {
     "id": "2027-01-01-threads-xiaoying-three-am",
