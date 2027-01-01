@@ -4840,7 +4840,7 @@
     "platform": "threads",
     "slot": "bedtime",
     "publish_at": "2027-01-01T21:30:00+08:00",
-    "status": "approved",
+    "status": "publishing",
     "media_type": "TEXT",
     "text": "凌晨三點十二分，這家有兩個人醒著。\n\n一個在哭。一個在算：現在睡著的話，還可以睡兩小時四十分。\n\n算完，她又抱起來走了一圈。\n\n如果你也醒著，新年快樂。小鷹也還沒睡。",
     "image_url": null,
@@ -4855,7 +4855,8 @@
     "source": "xiaoying_story_20261224",
     "approval_note": "Otto 2026-12-24 17:44 在任務裡回「可以發」（文件「小鷹兩週共鳴貼文與媽媽禮小量測試」）。",
     "approved_by": "otto",
-    "approved_at": "2026-12-24T17:46:39+08:00"
+    "approved_at": "2026-12-24T17:46:39+08:00",
+    "run_id": "53145966373"
   },
   {
     "id": "2027-01-02-threads-xiaoying-ask-unused",
